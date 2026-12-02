@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Tokens extraídos das capturas de tela
+   ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #14171d; /* fundo geral (sidebar + área principal) */
+  --surface: #1a1f28; /* cards, item hover da sidebar */
+  --foreground: #e6ebe5; /* texto principal / botões claros */
+  --muted: #9aa0ab; /* texto secundário */
+  --placeholder: #6b717c; /* placeholders */
+  --accent: #c97bb0; /* rosa de destaque */
+  --border: #2c333e; /* contornos e divisórias */
+
+  /* cores das categorias de escrita */
+  --cat-introspeccao: #c97bb0;
+  --cat-ideias: #7b97cf;
+  --cat-leituras: #a2bd6d;
+  --cat-criatividade: #dc9a4a;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-placeholder: var(--placeholder);
+  --color-accent: var(--accent);
+  --color-line: var(--border);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Placeholder dos campos editáveis (tela de escrita) */
+.editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--placeholder);
+  pointer-events: none;
+}
+
+.editable:focus {
+  outline: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
