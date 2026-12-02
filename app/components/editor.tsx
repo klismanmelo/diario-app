@@ -131,6 +131,10 @@ export default function Editor({ tipo, onVoltar }: EditorProps) {
                     aria-multiline="true"
                     aria-label="Texto"
                     data-placeholder={tipo.placeholder}
+                    spellCheck={true}
+                    autoCapitalize="sentences"
+                    autoCorrect="on"
+                    lang="pt-BR"
                     className="editable mt-[38px] min-h-[60vh] font-serif text-[20px] leading-[1.6] text-foreground"
                 />
             </section>
