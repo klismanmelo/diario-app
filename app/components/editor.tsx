@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { salvarEntrada } from "@/app/action";
 import type { Tipo } from "./tipos";
 
 type EditorProps = {
@@ -21,6 +22,8 @@ export default function Editor({ tipo, onVoltar }: EditorProps) {
     const [today, setToday] = useState("");
     const titleRef = useRef<HTMLHeadingElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
+    const [isPending, startTransition] = useTransition();
+    const [erro, setErro] = useState<string | null>(null);
 
     // new Date() só no navegador, depois da hidratação (evita erro no prerender)
     useEffect(() => {
@@ -41,6 +44,21 @@ export default function Editor({ tipo, onVoltar }: EditorProps) {
             return;
         }
         onVoltar();
+    }
+
+    function handleFinalizar() {
+        const titulo = titleRef.current?.innerText ?? "";
+        const conteudo = bodyRef.current?.innerText ?? "";
+
+        setErro(null);
+        startTransition(async () => {
+            const res = await salvarEntrada({ titulo, conteudo });
+            if (!res.ok) {
+                setErro(res.error);
+                return;
+            }
+            onVoltar(); // já salvou, então sem o confirm de "perder o texto"
+        });
     }
 
     return (
@@ -95,9 +113,11 @@ export default function Editor({ tipo, onVoltar }: EditorProps) {
                     </button>
                     <button
                         type="button"
-                        className="h-10 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cor)]"
+                        onClick={handleFinalizar}
+                        disabled={isPending}
+                        className="h-10 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cor)]"
                     >
-                        Finalizar
+                        {isPending ? "Salvando..." : "Finalizar"}
                     </button>
                 </div>
             </header>
@@ -137,6 +157,12 @@ export default function Editor({ tipo, onVoltar }: EditorProps) {
                     lang="pt-BR"
                     className="editable mt-[38px] min-h-[60vh] font-serif text-[20px] leading-[1.6] text-foreground"
                 />
+
+                {erro && (
+                    <p role="alert" className="mt-4 text-[14px] text-red-400">
+                        {erro}
+                    </p>
+                )}
             </section>
 
             {/* Detalhe da borda inferior (barra de ferramentas parcialmente visível) */}
