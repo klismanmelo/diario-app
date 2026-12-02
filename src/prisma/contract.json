@@ -43,6 +43,16 @@
                   "kind": "scalar"
                 }
               },
+              "tipo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "TipoPensamento"
+                  }
+                }
+              },
               "title": {
                 "nullable": true,
                 "type": {
@@ -96,6 +106,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "tipo": {
+                  "column": "tipo"
                 },
                 "title": {
                   "column": "title"
@@ -176,6 +189,18 @@
     "namespaces": {
       "public": {
         "entries": {
+          "native_enum": {
+            "TipoPensamento": {
+              "kind": "postgres-enum",
+              "members": [
+                "introspeccao",
+                "ideias",
+                "leituras",
+                "criatividade"
+              ],
+              "typeName": "TipoPensamento"
+            }
+          },
           "table": {
             "Entry": {
               "columns": {
@@ -200,6 +225,20 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": true,
+                  "typeParams": {
+                    "typeName": "TipoPensamento"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoPensamento",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "title": {
                   "codecId": "pg/text@1",
@@ -291,13 +330,24 @@
                 }
               ]
             }
+          },
+          "valueSet": {
+            "TipoPensamento": {
+              "kind": "valueSet",
+              "values": [
+                "introspeccao",
+                "ideias",
+                "leituras",
+                "criatividade"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9609c0bdeb0ecfab4528aa27b51b194535dbb855747c4eb8817e7832bd30df66"
+    "storageHash": "40bafe5648e4438a5e23630bcb95538846a2dceaf0832624b3119966eaa2b9ea"
   },
   "execution": {
     "executionHash": "bb3360c604eb7b8e22f69f6ff1aed866582a1a4b583671b3e92c3602eab9e1a0",

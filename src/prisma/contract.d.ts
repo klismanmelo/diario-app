@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9609c0bdeb0ecfab4528aa27b51b194535dbb855747c4eb8817e7832bd30df66'>;
+  StorageHashBase<'40bafe5648e4438a5e23630bcb95538846a2dceaf0832624b3119966eaa2b9ea'>;
 export type ExecutionHash =
   ExecutionHashBase<'bb3360c604eb7b8e22f69f6ff1aed866582a1a4b583671b3e92c3602eab9e1a0'>;
 export type ProfileHash =
@@ -270,7 +270,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly Entry: {
+        readonly tipo: {
+          readonly output: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
+          readonly input: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -287,7 +298,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly Entry: {
+      readonly tipo: {
+        readonly output: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
+        readonly input: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -308,6 +328,7 @@ export namespace Models {
     content: FieldOutputTypes['public']['Entry']['content'];
     createdAt: FieldOutputTypes['public']['Entry']['createdAt'];
     id: FieldOutputTypes['public']['Entry']['id'];
+    tipo: FieldOutputTypes['public']['Entry']['tipo'];
     title: FieldOutputTypes['public']['Entry']['title'];
     updatedAt: FieldOutputTypes['public']['Entry']['updatedAt'];
     userId: FieldOutputTypes['public']['Entry']['userId'];
@@ -368,6 +389,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly typeName: 'TipoPensamento' };
                   readonly many: false;
                 };
                 readonly title: {
@@ -442,6 +470,12 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly TipoPensamento: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['introspeccao', 'ideias', 'leituras', 'criatividade'];
+            };
+          };
         };
       };
     };
@@ -476,6 +510,14 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipo: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'TipoPensamento' };
+                };
               };
               readonly title: {
                 readonly nullable: true;
@@ -512,6 +554,7 @@ type ContractBase = Omit<
                 readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly tipo: { readonly column: 'tipo' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };

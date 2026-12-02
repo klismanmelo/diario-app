@@ -1,0 +1,83 @@
+[
+  {
+    "id": "createNativeEnumType.TipoPensamento",
+    "label": "Create enum type \"TipoPensamento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "TipoPensamento"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"TipoPensamento\"",
+        "sql": "CREATE TYPE \"public\".\"TipoPensamento\" AS ENUM ('introspeccao', 'ideias', 'leituras', 'criatividade')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "column.public.Entry.tipo",
+    "label": "Add column \"tipo\" to \"Entry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tipo",
+        "table": "Entry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tipo\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Entry",
+          "tipo"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tipo\" on \"Entry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tipo\"",
+        "sql": "ALTER TABLE \"public\".\"Entry\" ADD COLUMN \"tipo\" \"TipoPensamento\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tipo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Entry",
+          "tipo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tipo\" on \"Entry\""
+        }
+      },
+      {
+        "description": "verify column \"tipo\" has type \"TipoPensamento\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" WHERE (\"a\".\"attrelid\" = to_regclass($1) AND \"a\".\"attname\" = $2 AND \"a\".\"atttypid\" = to_regtype($3) AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "\"public\".\"Entry\"",
+          "tipo",
+          "\"TipoPensamento\""
+        ]
+      }
+    ]
+  }
+]

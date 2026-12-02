@@ -3,10 +3,12 @@
 
 import { db } from "@/src/prisma/db";
 import { revalidatePath } from "next/cache";
+import { TipoPensamento } from "../libs/tipos-pensamento";
 
 type SalvarEntradaInput = {
     titulo: string;
     conteudo: string;
+    tipo: TipoPensamento | null;
 };
 
 type SalvarEntradaResult =
@@ -16,10 +18,12 @@ type SalvarEntradaResult =
 export async function salvarEntrada({
     titulo,
     conteudo,
+    tipo
 }: SalvarEntradaInput): Promise<SalvarEntradaResult> {
 
     const title = titulo.trim();
     const content = conteudo.trim();
+    const entryType = tipo || null;
 
     if (!content) {
         return {
@@ -40,6 +44,7 @@ export async function salvarEntrada({
     try {
         const entry = await db.orm.public.Entry.create({
             ...(title ? { title } : {}),
+            ...(tipo ? { tipo: tipo.toLowerCase() as never } : {}),
             content,
             userId,
         });
