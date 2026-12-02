@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
-import { salvarEntrada } from "@/app/action";
+import { salvarEntrada } from "@/app/actions/createEntry";
 import type { Tipo } from "./tipos";
 
 type EditorProps = {

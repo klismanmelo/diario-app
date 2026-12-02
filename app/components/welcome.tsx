@@ -2,24 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { LastNote, Stats } from "@/app/actions/listEntry";
 
-type Stats = {
-    registros: number;
-    dias: number;
-    palavras: number;
-};
-
-type LastNote = {
-    id: string;
-    tipo: string;
-    data: string;
-    titulo: string;
-    trecho: string;
-};
 
 type WelcomeProps = {
-    stats?: Stats;
-    lastNote?: LastNote | null;
+    stats: Stats;
+    lastNote: LastNote | null;
 };
 
 const defaultStats: Stats = { registros: 4, dias: 4, palavras: 156 };
@@ -42,10 +30,7 @@ function getGreeting(date = new Date()) {
     return "Boa noite";
 }
 
-export default function Welcome({
-    stats = defaultStats,
-    lastNote = defaultLastNote,
-}: WelcomeProps) {
+export default function Welcome({ stats, lastNote }: WelcomeProps) {
     const [greeting, setGreeting] = useState("Olá");
     const [name, setName] = useState("");
 
@@ -140,7 +125,7 @@ export default function Welcome({
                         className="mt-[11px] block rounded-xl border-l-[5px] border-accent bg-surface py-[18px] pl-6 pr-8 transition-colors hover:bg-[#1e242e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                         <p className="text-[13px] leading-5 text-muted">
-                            {lastNote.tipo}, {lastNote.data}
+                            {lastNote.tipo ? `${lastNote.tipo}, ${lastNote.data}` : lastNote.data}
                         </p>
                         <h3 className="mt-1 font-serif text-[24px] leading-8 text-foreground">
                             {lastNote.titulo}
