@@ -1,72 +1,182 @@
-# Marginália — diário pessoal
+<div align="center">
 
-Aplicação para registrar pensamentos, ideias, leituras e acontecimentos do dia. Cada anotação
-pertence a uma categoria (Introspecção, Ideias, Leituras, Criatividade). O plano é que, ao fim
-de cada semana, um agente gere um Journal com os principais acontecimentos e ideias.
+# Marginália
 
-Feito com Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4 e Prisma ORM 8
-sobre PostgreSQL.
+**Um diário pessoal para escrever sem julgamentos.**
 
-## Rodando localmente
+Registre pensamentos, ideias, leituras e acontecimentos do dia. No fim de cada semana,
+um agente vai reunir o que importou num Journal.
 
-Pré-requisito: Node.js 20+. Não precisa de Postgres instalado nem de conta na Prisma:
-o `prisma dev` (Prisma 8) sobe um Postgres local e roda o `next dev` ligado a ele.
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma_ORM-8-2D3748?logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-local-4169E1?logo=postgresql&logoColor=white)
+
+</div>
+
+---
+
+## Índice
+
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Começando](#começando)
+- [Scripts](#scripts)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Modelo de dados](#modelo-de-dados)
+- [Banco de dados e migrações](#banco-de-dados-e-migrações)
+- [Roadmap](#roadmap)
+
+## Sobre o projeto
+
+A Marginália é um diário de anotações pessoais. Cada anotação começa por uma categoria, que
+dá o tom da escrita:
+
+| Categoria | Para quê |
+| --- | --- |
+| **Introspecção** | Diário pessoal: o que você viveu, sentiu e percebeu. |
+| **Ideias** | Pensamentos, argumentos e perguntas para desenvolver. |
+| **Leituras** | Trechos, interpretações, concordâncias e discordâncias. |
+| **Criatividade** | Histórias, personagens, diálogos e cenários. |
+
+O objetivo é que, ao final de cada semana, um agente leia as anotações e gere um **Journal**
+com os principais acontecimentos e ideias (veja o [Roadmap](#roadmap)).
+
+## Funcionalidades
+
+- **Boas-vindas** (`/bemvindo`): saudação pelo horário e pelo seu nome, estatísticas
+  (registros, dias em que escreveu, palavras) e "Continue de onde parou".
+- **Escrever** (`/pagina`): escolha da categoria e editor em tela cheia, com modo foco.
+- **Rascunho automático**: o texto fica guardado no navegador enquanto você escreve, o app
+  avisa antes de fechar a aba e oferece recuperar ou descartar o rascunho.
+- **Minhas anotações** (`/anotacoes`): lista com filtro por categoria e destaque da
+  anotação recém-salva.
+- **Editar** (`/anotacoes/[id]`): abre uma anotação salva no mesmo editor.
+- **Responsivo**: sidebar no desktop, cabeçalho e barra de navegação inferior no celular.
+
+## Tecnologias
+
+| Camada | Ferramenta |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Cache Components, Server Actions) |
+| UI | React 19, Tailwind CSS 4, fontes Inter e Newsreader |
+| Dados | [Prisma ORM 8](https://www.prisma.io) com PostgreSQL |
+| Ambiente local | `prisma dev` (Prisma Composer): Postgres local, sem conta e sem instalar nada |
+| Qualidade | TypeScript, ESLint (`eslint-config-next`) |
+
+## Começando
+
+### Pré-requisitos
+
+- Node.js 22 ou mais novo
+- npm
+
+Não é preciso instalar PostgreSQL nem ter conta na Prisma: o `prisma dev` sobe um banco local.
+
+### Instalação
 
 ```bash
 npm install
 cp .env.example .env
-npm run dev        # prisma dev: banco local + migrações + next dev em http://localhost:3000
-npm run seed       # cria a pessoa dona do diário e imprime o id
-# cole o id em DEFAULT_USER_ID no .env (o Next recarrega sozinho)
 ```
 
-- `npm run dev:stop` para tudo. Os dados ficam guardados para a próxima vez.
-- `npm run db:url` mostra a connection string do banco local (útil para um cliente SQL).
-- `npm run next:dev` roda só o Next, usando o `DATABASE_URL` do `.env`.
-- O `seed` pode rodar mais de uma vez: se o usuário já existe, só imprime o id.
+### Rodando
 
-Como funciona: `module.ts` declara o app para o Prisma Composer (o banco `diario.database`
-e o serviço `diario.web`, que é este Next.js; veja `composer/`). Em `src/prisma/db.ts`, o
-cliente pega a URL do banco pelo Composer e, fora dele (scripts), usa `DATABASE_URL`.
-O `prisma dev` aplica as migrações até o ref `migrations/app/refs/dev.json`. Ao criar uma
-migração nova, atualize o ref: `npx prisma migration ref set dev <pasta-da-migração>`.
-
-## Variáveis de ambiente
-
-| Variável | Para quê |
-| --- | --- |
-| `DEFAULT_USER_ID` | Id do usuário dono das anotações (ainda não há login). |
-| `DATABASE_URL` | Opcional: só para scripts ou para usar outro Postgres sem o `prisma dev`. |
-
-## Telas
-
-| Rota | O que tem |
-| --- | --- |
-| `/` | Redireciona para `/bemvindo` (em `next.config.ts`). |
-| `/bemvindo` | Saudação, estatísticas e "Continue de onde parou". |
-| `/pagina` | Escolha da categoria e editor em tela cheia para uma nova anotação. |
-| `/anotacoes` | Lista de anotações com filtro por categoria. |
-| `/anotacoes/[id]` | Abre uma anotação salva no editor para continuar ou editar. |
-
-O editor guarda um rascunho no `localStorage` enquanto você escreve e avisa antes de fechar a aba
-com texto não salvo. O rascunho é apagado quando a anotação é finalizada.
-
-## Estrutura
-
-```
-app/
-  actions/        server actions (criar, atualizar e listar anotações)
-  components/     UI (sidebar, navegação mobile, editor, cards…)
-  libs/           helpers de cliente (localStorage, rascunhos, tipos)
-src/prisma/       contrato do Prisma 8 (contract.prisma) e cliente `db`
-migrations/       migrações geradas pelo Prisma
+```bash
+npm run dev     # sobe o Postgres local, aplica as migrações e roda o next dev
 ```
 
-Depois de mudar `src/prisma/contract.prisma`, rode `npx prisma contract emit`.
+Na primeira vez, com o `npm run dev` rodando, crie o usuário dono do diário:
+
+```bash
+npm run seed    # imprime DEFAULT_USER_ID=...
+```
+
+Cole o id em `DEFAULT_USER_ID` no `.env`. O Next recarrega sozinho.
+Abra http://localhost:3000.
+
+Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 
 ## Scripts
 
-- `npm run dev` — servidor de desenvolvimento
-- `npm run build` / `npm start` — build e servidor de produção
-- `npm run lint` — ESLint (arquivos gerados pelo Prisma ficam fora)
-- `npx tsc --noEmit` — checagem de tipos
+| Script | O que faz |
+| --- | --- |
+| `npm run dev` | `prisma dev`: banco local + migrações + `next dev` |
+| `npm run dev:stop` | Para o app e o banco local (os dados ficam) |
+| `npm run seed` | Cria (ou reaproveita) o usuário dono do diário e imprime o id |
+| `npm run db:url` | Mostra a connection string do banco local (para um cliente SQL) |
+| `npm run next:dev` | Roda só o Next, usando o `DATABASE_URL` do `.env` |
+| `npm run build` / `npm start` | Build e servidor de produção |
+| `npm run lint` | ESLint (arquivos gerados pelo Prisma ficam de fora) |
+| `npm run contract:emit` | Regenera `contract.json` e `contract.d.ts` a partir do `contract.prisma` |
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+| --- | --- | --- |
+| `DEFAULT_USER_ID` | Sim | Id do usuário dono das anotações (ainda não há login). Gerado pelo `npm run seed`. |
+| `DATABASE_URL` | Não | Só para scripts ou para usar outro Postgres sem o `prisma dev`. |
+
+Veja [`.env.example`](.env.example).
+
+## Estrutura de pastas
+
+```
+.
+├── app/
+│   ├── actions/          # Server Actions: criar, atualizar e listar anotações
+│   ├── anotacoes/        # Lista (/anotacoes) e edição (/anotacoes/[id])
+│   ├── bemvindo/         # Tela inicial
+│   ├── pagina/           # Escolha de categoria + editor de nova anotação
+│   ├── components/       # UI: sidebar, navegação mobile, editor, cards…
+│   ├── libs/             # Helpers de cliente (localStorage, rascunhos, categorias)
+│   ├── globals.css       # Tokens de cor e tipografia
+│   └── layout.tsx
+├── composer/             # Declaração do app para o Prisma Composer (banco + serviço web)
+├── migrations/           # Migrações do Prisma ORM e refs (dev.json)
+├── src/prisma/           # contract.prisma, artefatos gerados e o cliente `db`
+├── module.ts             # Raiz do app Composer (usada pelo `prisma dev`)
+├── prisma.config.ts      # Configuração do Prisma (ORM + Composer)
+├── seed-user.ts          # Cria o usuário padrão (idempotente)
+└── CHECKLIST.md          # Checklist de melhorias do projeto
+```
+
+## Modelo de dados
+
+Definido em [`src/prisma/contract.prisma`](src/prisma/contract.prisma):
+
+- **User**: `id`, `email` (único), `name`, `entries`.
+- **Entry**: `id`, `title`, `content`, `tipo` (enum `TipoPensamento`), `userId`,
+  `createdAt`, `updatedAt`.
+- **TipoPensamento**: `introspeccao`, `ideias`, `leituras`, `criatividade`.
+
+## Banco de dados e migrações
+
+O `npm run dev` roda o `prisma dev`, que lê `module.ts`: um banco Prisma Postgres local
+(`diario.database`) e o serviço `diario.web` (este Next.js). Ele aplica as migrações até o
+ref `migrations/app/refs/dev.json`. Em `src/prisma/db.ts`, o cliente pega a URL do banco pelo
+Composer e, fora dele (scripts como o seed), usa `DATABASE_URL`.
+
+Para mudar o modelo:
+
+```bash
+# 1. edite src/prisma/contract.prisma
+npm run contract:emit
+npx prisma migration plan --name <nome>
+npx prisma migration ref set dev <pasta-da-nova-migração>
+# 2. reinicie o npm run dev para aplicar
+```
+
+## Roadmap
+
+- [x] Escrever anotações por categoria, com rascunho automático
+- [x] Listar, filtrar e editar anotações
+- [x] Layout responsivo
+- [x] Banco local com `prisma dev`
+- [ ] **Journal semanal**: agente que resume os principais acontecimentos e ideias da semana
+- [ ] Login e múltiplos usuários (hoje há um usuário fixo em `DEFAULT_USER_ID`)
+- [ ] Busca nas anotações
+- [ ] Excluir anotações

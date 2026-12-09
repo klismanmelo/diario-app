@@ -1,6 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Veja https://help.github.com/articles/ignoring-files/
 
-# dependencies
+# dependências
 /node_modules
 /.pnp
 .pnp.*
@@ -10,40 +10,43 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# testes
 /coverage
 
 # next.js
 /.next/
 /out/
+next-env.d.ts
 
-# production
+# build
 /build
+/dist
 
-# misc
-.DS_Store
-*.pem
+# typescript
+*.tsbuildinfo
 
-# debug
+# variáveis de ambiente (só o modelo vai para o git)
+.env*
+!.env.example
+
+# estado local do `prisma dev` (Prisma Composer)
+.prisma-composer/
+.alchemy/
+
+# vercel
+.vercel
+
+# logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-node_modules/
-dist/
-.env
-
-# estado local do `prisma dev`
-.prisma-composer/
-.alchemy/
+# sistema e editores
+.DS_Store
+*.pem
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
