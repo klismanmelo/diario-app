@@ -88,3 +88,6 @@ export const tipos: Tipo[] = [
         ),
     },
 ];
+export function tipoPorId(id: TipoId | null | undefined): Tipo | undefined {
+    return id ? tipos.find((t) => t.id === id) : undefined;
+}

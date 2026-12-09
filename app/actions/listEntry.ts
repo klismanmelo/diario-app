@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/src/prisma/db";
+import type { TipoId } from "@/app/components/tipos";
 
 export type Stats = {
     registros: number;
@@ -8,12 +9,23 @@ export type Stats = {
     palavras: number;
 };
 
-export type LastNote = {
+export type NotaResumo = {
     id: string;
-    tipo: string | null;
+    tipoId: TipoId | null;
     data: string;
     titulo: string;
     trecho: string;
+};
+
+/** Mantido por compatibilidade: a última nota tem o mesmo formato de um item da lista. */
+export type LastNote = NotaResumo;
+
+export type NotaCompleta = {
+    id: string;
+    tipoId: TipoId | null;
+    titulo: string;
+    conteudo: string;
+    data: string;
 };
 
 export type Resumo = {
@@ -25,11 +37,19 @@ type EntryRow = {
     id: string;
     title: string | null;
     content: string;
+    tipo: string | null;
     createdAt: Date | string;
     updatedAt: Date | string;
 };
 
 const TZ = "America/Sao_Paulo";
+
+const TIPO_IDS: readonly TipoId[] = [
+    "introspeccao",
+    "ideias",
+    "leituras",
+    "criatividade",
+];
 
 const formatDia = new Intl.DateTimeFormat("pt-BR", {
     day: "numeric",
@@ -41,6 +61,11 @@ const formatDia = new Intl.DateTimeFormat("pt-BR", {
 // "2026-11-30" (en-CA gera esse formato), usado para contar dias distintos
 const chaveDia = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
 
+function paraTipoId(tipo: string | null): TipoId | null {
+    const valor = tipo?.toLowerCase() ?? "";
+    return (TIPO_IDS as readonly string[]).includes(valor) ? (valor as TipoId) : null;
+}
+
 function contarPalavras(texto: string) {
     const t = texto.trim();
     return t ? t.split(/\s+/).length : 0;
@@ -51,10 +76,22 @@ function criarTrecho(texto: string, max = 200) {
     return limpo.length > max ? limpo.slice(0, max).trimEnd() + "…" : limpo;
 }
 
+function paraResumo(e: EntryRow): NotaResumo {
+    return {
+        id: e.id,
+        tipoId: paraTipoId(e.tipo),
+        data: formatDia.format(new Date(e.createdAt)),
+        titulo: e.title?.trim() || "Sem título",
+        trecho: criarTrecho(e.content),
+    };
+}
+
+/** Todas as entradas da pessoa, da mais recente (última edição) para a mais antiga. */
 async function buscarEntradas(userId: string): Promise<EntryRow[]> {
     const rows = await db.orm.public.Entry
         .where({ userId })
-        .select("id", "title", "content", "createdAt", "updatedAt")
+        .select("id", "title", "content", "tipo", "createdAt", "updatedAt")
+        .orderBy((e) => e.updatedAt.desc())
         .all();
     return rows as EntryRow[];
 }
@@ -82,23 +119,49 @@ export async function obterResumo(): Promise<Resumo> {
             0,
         );
 
-        const ultima = [...entries].sort(
-            (a, b) =>
-                new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        )[0];
-
         return {
             stats: { registros: entries.length, dias: dias.size, palavras },
-            lastNote: {
-                id: ultima.id,
-                tipo: null, // Entry ainda não tem campo "tipo" (veja observações)
-                data: formatDia.format(new Date(ultima.createdAt)),
-                titulo: ultima.title?.trim() || "Sem título",
-                trecho: criarTrecho(ultima.content),
-            },
+            lastNote: paraResumo(entries[0]),
         };
     } catch (e) {
         console.error("Erro ao listar entradas:", e);
         return resumoVazio;
+    }
+}
+
+export async function listarEntradas(): Promise<NotaResumo[]> {
+    const userId = process.env.DEFAULT_USER_ID;
+    if (!userId) return [];
+
+    try {
+        const entries = await buscarEntradas(userId);
+        return entries.map(paraResumo);
+    } catch (e) {
+        console.error("Erro ao listar entradas:", e);
+        return [];
+    }
+}
+
+export async function obterEntrada(id: string): Promise<NotaCompleta | null> {
+    const userId = process.env.DEFAULT_USER_ID;
+    if (!userId || !id) return null;
+
+    try {
+        const row = (await db.orm.public.Entry
+            .where({ id, userId })
+            .select("id", "title", "content", "tipo", "createdAt", "updatedAt")
+            .first()) as EntryRow | null;
+        if (!row) return null;
+
+        return {
+            id: row.id,
+            tipoId: paraTipoId(row.tipo),
+            titulo: row.title ?? "",
+            conteudo: row.content,
+            data: formatDia.format(new Date(row.createdAt)),
+        };
+    } catch (e) {
+        console.error("Erro ao buscar entrada:", e);
+        return null;
     }
 }

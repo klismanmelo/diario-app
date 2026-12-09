@@ -1,24 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { LastNote, Stats } from "@/app/actions/listEntry";
-
+import { useClientValue, useLocalStorage } from "../libs/local-store";
+import NotaCard from "./nota-card";
 
 type WelcomeProps = {
     stats: Stats;
     lastNote: LastNote | null;
-};
-
-const defaultStats: Stats = { registros: 4, dias: 4, palavras: 156 };
-
-const defaultLastNote: LastNote = {
-    id: "1",
-    tipo: "Introspecção",
-    data: "30 de novembro de 2026",
-    titulo: "Uma manhã sem pressa",
-    trecho:
-        "Acordei antes do despertador e, pela primeira vez em semanas, não alcancei o telefone. Fiquei olhando a luz mudar de lugar na parede. Percebi que o cansaço que carrego não…",
 };
 
 const NAME_KEY = "marginalia:nome";
@@ -31,27 +20,9 @@ function getGreeting(date = new Date()) {
 }
 
 export default function Welcome({ stats, lastNote }: WelcomeProps) {
-    const [greeting, setGreeting] = useState("Olá");
-    const [name, setName] = useState("");
-
-    // Saudação e nome só no cliente, para evitar erro de hidratação
-    useEffect(() => {
-        setGreeting(getGreeting());
-        try {
-            setName(localStorage.getItem(NAME_KEY) ?? "");
-        } catch {
-            /* storage indisponível */
-        }
-    }, []);
-
-    function handleName(value: string) {
-        setName(value);
-        try {
-            localStorage.setItem(NAME_KEY, value);
-        } catch {
-            /* storage indisponível */
-        }
-    }
+    // Saudação e nome só no cliente (servidor usa "Olá" e nome vazio), sem erro de hidratação
+    const greeting = useClientValue(() => getGreeting(), "Olá");
+    const [name, setName] = useLocalStorage(NAME_KEY);
 
     const trimmed = name.trim();
 
@@ -64,7 +35,7 @@ export default function Welcome({ stats, lastNote }: WelcomeProps) {
     return (
         <div className="mx-auto w-full max-w-[793px] px-6 pb-16 pt-12 md:mx-0 md:pl-[72px] md:pr-8">
             {/* ---------- Saudação ---------- */}
-            <h1 className="font-serif text-[64px] font-normal leading-[1.1] tracking-[-0.02em] text-foreground">
+            <h1 className="font-serif text-[48px] font-normal md:text-[64px] leading-[1.1] tracking-[-0.02em] text-foreground">
                 {greeting}
                 {trimmed ? `, ${trimmed}` : ""}.
             </h1>
@@ -72,7 +43,7 @@ export default function Welcome({ stats, lastNote }: WelcomeProps) {
             <input
                 type="text"
                 value={name}
-                onChange={(e) => handleName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="Como devo te chamar?"
                 aria-label="Como devo te chamar?"
                 maxLength={40}
@@ -120,20 +91,9 @@ export default function Welcome({ stats, lastNote }: WelcomeProps) {
                         Continue de onde parou
                     </h2>
 
-                    <Link
-                        href={`/escrever?nota=${lastNote.id}`}
-                        className="mt-[11px] block rounded-xl border-l-[5px] border-accent bg-surface py-[18px] pl-6 pr-8 transition-colors hover:bg-[#1e242e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                        <p className="text-[13px] leading-5 text-muted">
-                            {lastNote.tipo ? `${lastNote.tipo}, ${lastNote.data}` : lastNote.data}
-                        </p>
-                        <h3 className="mt-1 font-serif text-[24px] leading-8 text-foreground">
-                            {lastNote.titulo}
-                        </h3>
-                        <p className="mt-2 line-clamp-2 text-[16px] leading-[26px] text-muted">
-                            {lastNote.trecho}
-                        </p>
-                    </Link>
+                    <div className="mt-[11px]">
+                        <NotaCard nota={lastNote} />
+                    </div>
 
                     <Link
                         href="/anotacoes"
