@@ -13,6 +13,7 @@
     "db:url": "prisma dev url diario.database",
     "seed": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-user.ts",
     "seed:lab": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-laboratorio.ts",
+    "test:lab": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx --tsconfig scripts/tsconfig.test.json scripts/testar-laboratorio.ts",
     "next:dev": "next dev"
   },
   "dependencies": {

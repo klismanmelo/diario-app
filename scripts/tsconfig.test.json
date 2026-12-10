@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../*"],
+      "next/cache": ["./stubs/next-cache.ts"]
+    }
+  }
+}
