@@ -65,7 +65,8 @@ com os principais acontecimentos e ideias (veja o [Roadmap](#roadmap)).
     escrita. Dá para sair e continuar depois. "Finalizar" pede confirmação e guarda o texto.
   - **Histórico** (`/laboratorio/historico`): exercícios concluídos, com a proposta, as
     referências e o texto, só para leitura.
-- **Responsivo**: sidebar no desktop, cabeçalho e barra de navegação inferior no celular.
+- **Responsivo**: sidebar no desktop, cabeçalho e barra de navegação inferior no celular. O item
+  da tela atual fica destacado com uma cor sorteada entre as 4 cores das categorias.
 
 ## Tecnologias
 
@@ -106,6 +107,7 @@ npm run seed    # imprime DEFAULT_USER_ID=...
 ```
 
 Cole o id em `DEFAULT_USER_ID` no `.env`. O Next recarrega sozinho.
+Para ter exercícios de exemplo no Laboratório de Escrita, rode `npm run seed:lab`.
 Abra http://localhost:3000.
 
 Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
@@ -145,7 +147,7 @@ Veja [`.env.example`](.env.example).
 │   ├── bemvindo/         # Tela inicial
 │   ├── pagina/           # Escolha de categoria + editor de nova anotação
 │   ├── components/       # UI: sidebar, navegação mobile, editor, cards… (laboratorio/ à parte)
-│   ├── libs/             # Helpers de cliente (localStorage, rascunhos, categorias)
+│   ├── libs/             # Helpers (localStorage, rascunhos, categorias, rótulos do Laboratório, cor de destaque)
 │   ├── globals.css       # Tokens de cor e tipografia
 │   └── layout.tsx
 ├── composer/             # Declaração do app para o Prisma Composer (banco + serviço web)
@@ -153,7 +155,9 @@ Veja [`.env.example`](.env.example).
 ├── src/prisma/           # contract.prisma, artefatos gerados e o cliente `db`
 ├── module.ts             # Raiz do app Composer (usada pelo `prisma dev`)
 ├── prisma.config.ts      # Configuração do Prisma (ORM + Composer)
+├── scripts/              # Teste das actions do Laboratório (npm run test:lab)
 ├── seed-user.ts          # Cria o usuário padrão (idempotente)
+├── seed-laboratorio.ts   # Exercícios de exemplo do Laboratório (idempotente)
 └── CHECKLIST.md          # Checklist de melhorias do projeto
 ```
 

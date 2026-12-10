@@ -71,6 +71,22 @@ Itens levantados na revisão do projeto. Marque `[x]` quando concluído.
 
 ### Qualidade
 - [x] `npx tsc --noEmit` e `npm run lint` limpos.
-- [ ] `npm run build`.
-- [ ] Teste manual: fazer um exercício completo, do começo ao fim.
+- [x] `npm run test:lab` passa.
+- [x] `npm run build` (Next 16.4.6, Turbopack, Cache Components): sem erros nem avisos.
+- [ ] Teste manual: fazer um exercício completo, do começo ao fim (roteiro abaixo).
+
+### Roteiro de teste manual
+Com `npm run dev` rodando e o seed feito (`npm run seed` e `npm run seed:lab`):
+
+1. **Navegação**: clique em "Laboratório" na sidebar. O item fica destacado com uma cor; troque de tela e veja o destaque (e a cor) mudar. Repita no celular ou com a janela estreita.
+2. **Início do Laboratório**: os 2 exercícios do seed aparecem em "Exercícios disponíveis".
+3. **Cadastro manual**: "Cadastrar exercício", tente salvar com um campo obrigatório vazio (o navegador avisa), depois preencha tudo, com uma referência original e outra síntese, e salve. Você cai na página do exercício.
+4. **Referências**: na página do exercício, alterne entre "Texto 1" e "Texto 2" (também com as setas do teclado), abra o link da fonte e use "Esconder/Mostrar referências". No celular, elas ficam em "Textos de referência", acima do editor.
+5. **Autosave**: escreva algumas frases. Em ~2 s aparece "Salvo às HH:MM".
+6. **Continuar depois**: volte ao Laboratório. O exercício aparece em "Continue de onde parou". Abra de novo: o texto está lá. Recarregue a página no meio de uma frase e confirme que nada se perdeu.
+7. **Modo foco**: ative e veja a proposta e o painel saírem da frente.
+8. **Finalizar**: tente finalizar com o texto vazio (aparece um aviso). Com texto, clique em "Finalizar", depois em "Continuar escrevendo" (nada muda), e de novo em "Finalizar" > "Finalizar".
+9. **Registro**: aparece "Exercício finalizado e salvo", com a proposta, o seu texto, a data, o tempo de escrita e as referências, sem edição.
+10. **Histórico**: em "Histórico", o exercício aparece; ele saiu da lista de disponíveis e em andamento.
+11. **Diário intacto**: escreva e salve uma anotação normal em "Pagina" e confira que ela aparece em "Minhas anotações" e não no Laboratório.
 
