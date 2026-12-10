@@ -55,6 +55,16 @@ com os principais acontecimentos e ideias (veja o [Roadmap](#roadmap)).
 - **Minhas anotações** (`/anotacoes`): lista com filtro por categoria e destaque da
   anotação recém-salva.
 - **Editar** (`/anotacoes/[id]`): abre uma anotação salva no mesmo editor.
+- **Laboratório de Escrita** (`/laboratorio`): exercícios com uma proposta (tema, categoria,
+  nível, contexto e questão central) e dois textos de referência. Mostra os exercícios
+  disponíveis e os em andamento.
+  - **Cadastrar exercício** (`/laboratorio/novo`): cadastro manual da proposta e das duas
+    referências, com fonte, URL, datas e se o texto é original ou uma síntese.
+  - **Escrever** (`/laboratorio/[id]`): editor amplo com as referências num painel lateral (abas)
+    ou recolhíveis no celular, modo foco, salvamento automático no banco e contagem do tempo de
+    escrita. Dá para sair e continuar depois. "Finalizar" pede confirmação e guarda o texto.
+  - **Histórico** (`/laboratorio/historico`): exercícios concluídos, com a proposta, as
+    referências e o texto, só para leitura.
 - **Responsivo**: sidebar no desktop, cabeçalho e barra de navegação inferior no celular.
 
 ## Tecnologias
@@ -108,6 +118,7 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | `npm run dev:stop` | Para o app e o banco local (os dados ficam) |
 | `npm run seed` | Cria (ou reaproveita) o usuário dono do diário e imprime o id |
 | `npm run seed:lab` | Cria exercícios de exemplo do Laboratório de Escrita (idempotente) |
+| `npm run test:lab` | Testa as server actions do Laboratório contra o banco local (cria e apaga um exercício) |
 | `npm run db:url` | Mostra a connection string do banco local (para um cliente SQL) |
 | `npm run next:dev` | Roda só o Next, usando o `DATABASE_URL` do `.env` |
 | `npm run build` / `npm start` | Build e servidor de produção |
@@ -128,11 +139,12 @@ Veja [`.env.example`](.env.example).
 ```
 .
 ├── app/
-│   ├── actions/          # Server Actions: criar, atualizar e listar anotações
+│   ├── actions/          # Server Actions: anotações (createEntry, listEntry) e laboratorio.ts
 │   ├── anotacoes/        # Lista (/anotacoes) e edição (/anotacoes/[id])
+│   ├── laboratorio/      # Laboratório de Escrita: início, novo, [id] e histórico
 │   ├── bemvindo/         # Tela inicial
 │   ├── pagina/           # Escolha de categoria + editor de nova anotação
-│   ├── components/       # UI: sidebar, navegação mobile, editor, cards…
+│   ├── components/       # UI: sidebar, navegação mobile, editor, cards… (laboratorio/ à parte)
 │   ├── libs/             # Helpers de cliente (localStorage, rascunhos, categorias)
 │   ├── globals.css       # Tokens de cor e tipografia
 │   └── layout.tsx
@@ -191,6 +203,9 @@ npx prisma migration ref set dev <pasta-da-nova-migração>
 - [x] Listar, filtrar e editar anotações
 - [x] Layout responsivo
 - [x] Banco local com `prisma dev`
+- [x] **Laboratório de Escrita, fase 1**: exercícios cadastrados à mão, referências, editor com
+  salvamento automático, finalização e histórico
+- [ ] Laboratório, fase 2: agente que pesquisa temas e monta os exercícios com fontes verificáveis
 - [ ] **Journal semanal**: agente que resume os principais acontecimentos e ideias da semana
 - [ ] Login e múltiplos usuários (hoje há um usuário fixo em `DEFAULT_USER_ID`)
 - [ ] Busca nas anotações

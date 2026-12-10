@@ -7,6 +7,7 @@ Itens levantados na revisão do projeto. Marque `[x]` quando concluído.
 - [x] Criar `/anotacoes` (menu "Minhas anotações" e botão "Ver todas as anotações").
 - [x] "Continue de onde parou" aponta para `/escrever?nota=…` (rota inexistente): abrir e editar uma nota salva.
 - [x] No celular a sidebar some (`hidden md:flex`) sem menu alternativo: criar navegação mobile.
+- [x] Item da página atual quase não se distinguia na sidebar e na barra do celular (fundo `surface` muito próximo do fundo e "Escrever" sempre preenchido): agora tem indicador colorido, ícone colorido e texto em destaque, todos os itens no mesmo estilo. A cor é sorteada a cada página entre as 4 cores das categorias (`app/libs/cor-destaque.ts`).
 
 ## Dados
 - [x] `listEntry.ts` não busca `tipo` e devolve `null` fixo: categoria da última nota vazia e borda sempre rosa.
@@ -46,3 +47,30 @@ Itens levantados na revisão do projeto. Marque `[x]` quando concluído.
 - [x] Scripts `dev`, `dev:stop`, `db:url`, `seed`; `.prisma-composer/` e `.alchemy/` no `.gitignore`.
 - [x] Erro "Could not validate `instant`" no `/`: redirect movido para `next.config.ts`.
 - [x] Aviso do `pnpm-lock.yaml` na home: `turbopack.root` fixado na pasta do projeto.
+
+## Laboratório de Escrita, fase 1 (sem IA)
+
+### Banco de dados
+- [x] Modelos `WritingExercise`, `ReferenceText` e `WritingResponse`, ligados ao `User` e separados das `Entry`.
+- [x] Migração `20261210T0006_laboratorio_escrita` (ref `dev` apontando para ela).
+- [x] Seed com 2 exercícios e referências reais (`npm run seed:lab`, idempotente).
+
+### Backend (`app/actions/laboratorio.ts`)
+- [x] `listarExercicios`, `obterExercicio`.
+- [x] `criarExercicio`: cadastro manual com as duas referências, numa transação.
+- [x] `salvarRascunho` (autosave) e `finalizarExercicio`, com status, datas e tempo de escrita.
+- [x] Teste de ponta a ponta: `npm run test:lab`.
+
+### Telas
+- [x] Item "Laboratório" na sidebar e na navegação do celular.
+- [x] `/laboratorio`: exercícios disponíveis e em andamento.
+- [x] `/laboratorio/novo`: formulário de cadastro manual.
+- [x] `/laboratorio/[id]`: proposta (tema, categoria, nível, contexto, questão central), referências em abas num painel lateral (recolhíveis no celular), editor amplo com modo foco e salvamento automático.
+- [x] Finalizar com confirmação; depois disso o texto fica só para leitura.
+- [x] `/laboratorio/historico`: exercícios concluídos com proposta, referências e texto.
+
+### Qualidade
+- [x] `npx tsc --noEmit` e `npm run lint` limpos.
+- [ ] `npm run build`.
+- [ ] Teste manual: fazer um exercício completo, do começo ao fim.
+

@@ -29,7 +29,7 @@ export const navItems: NavItem[] = [
         href: "/bemvindo",
         label: "Início",
         shortLabel: "Início",
-        isActive: (p) => p === "/bemvindo",
+        isActive: (p) => p === "/bemvindo" || p === "/",
         icon: (
             <svg {...iconProps}>
                 <path d="M2.5 7 8 2.5 13.5 7v6a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V7Z" />
@@ -41,7 +41,6 @@ export const navItems: NavItem[] = [
         href: "/pagina",
         label: "Pagina",
         shortLabel: "Escrever",
-        variant: "primary",
         isActive: (p) => p.startsWith("/pagina"),
         icon: (
             <svg {...iconProps}>
@@ -59,6 +58,19 @@ export const navItems: NavItem[] = [
                 <rect x="3" y="2.5" width="10" height="11" rx="1.5" />
                 <path d="M3 9h10" />
                 <path d="M6 11.2h4" />
+            </svg>
+        ),
+    },
+    {
+        href: "/laboratorio",
+        label: "Laboratório",
+        shortLabel: "Laboratório",
+        isActive: (p) => p.startsWith("/laboratorio"),
+        icon: (
+            <svg {...iconProps}>
+                <path d="M6 2.5h4" />
+                <path d="M6.8 2.5v4L3 12.6a.8.8 0 0 0 .7 1.2h8.6a.8.8 0 0 0 .7-1.2L9.2 6.5v-4" />
+                <path d="M4.6 10h6.8" />
             </svg>
         ),
     },

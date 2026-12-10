@@ -17,6 +17,9 @@
   --cat-ideias: #7b97cf;
   --cat-leituras: #a2bd6d;
   --cat-criatividade: #dc9a4a;
+
+  /* Laboratório de Escrita */
+  --lab: #6fb3ad;
 }
 
 @theme inline {
@@ -27,6 +30,7 @@
   --color-placeholder: var(--placeholder);
   --color-accent: var(--accent);
   --color-line: var(--border);
+  --color-lab: var(--lab);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
