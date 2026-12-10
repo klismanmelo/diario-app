@@ -11,6 +11,11 @@ export type ConfigIA = {
     ollamaUrl: string;
     /** Tempo máximo de cada chamada ao modelo. */
     timeoutMs: number;
+    /**
+     * Raciocínio ("thinking") de modelos como o qwen3. undefined = não enviar
+     * (modelos sem esse recurso, como o llama3.2).
+     */
+    pensar?: boolean;
     /** Pesos de familiar / nova perspectiva / descoberta. */
     distribuicao: { familiar: number; perspectiva: number; descoberta: number };
 };
@@ -35,6 +40,13 @@ export function lerDistribuicao(valor: string | undefined): ConfigIA["distribuic
     return { familiar, perspectiva, descoberta };
 }
 
+function lerBooleano(valor: string | undefined): boolean | undefined {
+    const v = valor?.trim().toLowerCase();
+    if (v === "true" || v === "1") return true;
+    if (v === "false" || v === "0") return false;
+    return undefined;
+}
+
 export function lerConfigIA(env: NodeJS.ProcessEnv = process.env): ConfigIA {
     const timeout = Number(env.LLM_TIMEOUT_MS);
     return {
@@ -42,6 +54,7 @@ export function lerConfigIA(env: NodeJS.ProcessEnv = process.env): ConfigIA {
         modelo: env.LLM_MODEL?.trim() || PADRAO.modelo,
         ollamaUrl: (env.OLLAMA_URL?.trim() || PADRAO.ollamaUrl).replace(/\/+$/, ""),
         timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : PADRAO.timeoutMs,
+        pensar: lerBooleano(env.LLM_THINK),
         distribuicao: lerDistribuicao(env.LAB_DISTRIBUICAO),
     };
 }

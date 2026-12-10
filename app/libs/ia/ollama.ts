@@ -1,7 +1,7 @@
 import { ErroIA, ehTempoEsgotado } from "./erros";
 import type { MensagemJSON, ProvedorLLM } from "./provedor";
 
-type OpcoesOllama = { url: string; modelo: string; timeoutMs: number };
+type OpcoesOllama = { url: string; modelo: string; timeoutMs: number; pensar?: boolean };
 
 /**
  * Provedor local com o Ollama (https://ollama.com). Usa /api/chat com
@@ -12,11 +12,13 @@ export class ProvedorOllama implements ProvedorLLM {
     readonly modelo: string;
     private readonly url: string;
     private readonly timeoutMs: number;
+    private readonly pensar?: boolean;
 
-    constructor({ url, modelo, timeoutMs }: OpcoesOllama) {
+    constructor({ url, modelo, timeoutMs, pensar }: OpcoesOllama) {
         this.url = url;
         this.modelo = modelo;
         this.timeoutMs = timeoutMs;
+        this.pensar = pensar;
     }
 
     async completarJSON({ sistema, usuario, esquema, temperatura = 0.7 }: MensagemJSON): Promise<string> {
@@ -30,6 +32,8 @@ export class ProvedorOllama implements ProvedorLLM {
                     model: this.modelo,
                     stream: false,
                     format: esquema,
+                    // Só envia quando configurado: modelos sem "thinking" recusam o campo.
+                    ...(this.pensar !== undefined ? { think: this.pensar } : {}),
                     options: { temperature: temperatura },
                     messages: [
                         { role: "system", content: sistema },
@@ -71,6 +75,7 @@ export class ProvedorOllama implements ProvedorLLM {
         if (typeof conteudo !== "string") {
             throw new ErroIA("resposta_invalida", "O Ollama devolveu uma resposta vazia.");
         }
-        return conteudo;
+        // Alguns modelos ainda devolvem o raciocínio dentro de <think>…</think>.
+        return conteudo.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
     }
 }

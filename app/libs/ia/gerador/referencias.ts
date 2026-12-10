@@ -99,7 +99,7 @@ async function sintetizar(
     ].join("\n");
 
     try {
-        const r = await gerarJSON(provedor, { sistema, usuario, esquema: ESQUEMA_SINTESE, temperatura: 0.3 }, (v) => {
+        const r = await gerarJSON<{ conteudo: string }>(provedor, { sistema, usuario, esquema: ESQUEMA_SINTESE, temperatura: 0.3 }, (v) => {
             if (!ehObjeto(v)) return { erro: "a resposta não é um objeto" };
             const conteudo = campoTexto(v, "conteudo", { min: 300, max: 3500 });
             if (typeof conteudo !== "string") return conteudo;

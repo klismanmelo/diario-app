@@ -106,7 +106,7 @@ export async function escolherTema(
         '- "termos_busca": dois nomes de verbetes que existem na Wikipédia em português, com ângulos diferentes sobre o assunto (ex.: um conceito e um autor, ou um fenômeno e um caso histórico). Cada um com 1 a 4 palavras, sem frases.',
     ].join("\n");
 
-    const r = await gerarJSON(provedor, { sistema, usuario, esquema: ESQUEMA, temperatura: 0.9 }, (v) => {
+    const r = await gerarJSON<{ assunto: string; tema: string; termos: [string, string] }>(provedor, { sistema, usuario, esquema: ESQUEMA, temperatura: 0.9 }, (v) => {
         if (!ehObjeto(v)) return { erro: "a resposta não é um objeto" };
         const assunto = campoTexto(v, "assunto", { min: 2, max: 80 });
         if (typeof assunto !== "string") return assunto;

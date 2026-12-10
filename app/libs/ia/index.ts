@@ -15,6 +15,7 @@ export function criarProvedor(config: ConfigIA = lerConfigIA()): ProvedorLLM {
                 url: config.ollamaUrl,
                 modelo: config.modelo,
                 timeoutMs: config.timeoutMs,
+                pensar: config.pensar,
             });
         default:
             throw new ErroIA(

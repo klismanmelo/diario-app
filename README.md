@@ -138,6 +138,7 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | `LLM_PROVIDER` | Não | Provedor do modelo de linguagem do agente. Hoje: `ollama` (padrão). |
 | `OLLAMA_URL` | Não | Endereço do Ollama. Padrão: `http://localhost:11434`. |
 | `LLM_MODEL` | Não | Modelo usado pelo agente. Padrão: `llama3.2:latest`. |
+| `LLM_THINK` | Não | `false` desliga o raciocínio ("thinking") de modelos como o qwen3. Vazio para modelos sem esse recurso. |
 | `LLM_TIMEOUT_MS` | Não | Tempo máximo de cada chamada ao modelo. Padrão: `120000`. |
 | `LAB_DISTRIBUICAO` | Não | Pesos de tema familiar, nova perspectiva e descoberta. Padrão: `40,30,30`. |
 
