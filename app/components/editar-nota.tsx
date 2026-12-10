@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { NotaCompleta } from "@/app/actions/listEntry";
+import type { NotaCompleta } from "@/app/services/anotacoes";
 import Editor from "./editor";
 import { tipoPorId, type Tipo } from "./tipos";
 

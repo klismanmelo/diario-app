@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
+import ContaUsuario from "./conta-usuario";
 import { navItems } from "./nav-items";
 import { useCorDestaque } from "../libs/cor-destaque";
 
@@ -13,13 +14,14 @@ export default function MobileNav() {
 
     return (
         <>
-            <header className="sticky top-0 z-20 flex h-14 items-center border-b border-line bg-background/95 px-6 backdrop-blur md:hidden">
+            <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-background/95 px-6 backdrop-blur md:hidden">
                 <Link
                     href="/bemvindo"
                     className="font-serif text-[24px] italic leading-8 tracking-[-0.01em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
                     Marginália
                 </Link>
+                <ContaUsuario compacto />
             </header>
 
             <nav

@@ -1,4 +1,4 @@
-import type { ExercicioCompleto } from "@/app/actions/laboratorio";
+import type { ExercicioCompleto } from "@/app/services/laboratorio";
 import { CATEGORIAS, NIVEIS, ORIGENS_EXERCICIO } from "@/app/libs/laboratorio";
 
 /** Tema, categoria, nível, contexto, objetivo e questão central do exercício. */

@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import AppShell from "../../components/app-shell";
 import Escrita from "../../components/laboratorio/escrita";
 import ExercicioConcluido from "../../components/laboratorio/exercicio-concluido";
-import { obterExercicio } from "@/app/actions/laboratorio";
+import { obterExercicio } from "@/app/services/laboratorio";
 
 type PageProps = {
     params: Promise<{ id: string }>;
@@ -12,9 +12,9 @@ type PageProps = {
 };
 
 async function ExercicioComDados({ params, searchParams }: PageProps) {
-    await connection();
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
     const [{ id }, { concluido }] = await Promise.all([params, searchParams]);
-    const exercicio = await obterExercicio(id);
+    const exercicio = await obterExercicio(usuario.id, id);
     if (!exercicio) notFound();
 
     if (exercicio.status === "concluido") {

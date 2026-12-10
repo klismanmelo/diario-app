@@ -6,12 +6,71 @@ native_enum TipoPensamento {
   Criatividade = "criatividade"
 }
 
+// ---------------------------------------------------------------------------
+// Autenticação (Better Auth)
+// O Better Auth lê e grava estas tabelas direto no Postgres (pg), porque o
+// adaptador de Prisma dele ainda não suporta o Prisma 8. Os nomes dos campos
+// seguem o esquema dele: não renomeie sem ajustar app/libs/auth.ts.
+// ---------------------------------------------------------------------------
 model User {
   id               String            @id @onCreate(cuid(2))
   email            String            @unique
   name             String?
+  emailVerified    Boolean           @default(false)
+  image            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now())
+  sessions         Session[]
+  accounts         Account[]
   entries          Entry[]
   writingExercises WritingExercise[]
+}
+
+model Session {
+  id        String   @id @onCreate(cuid(2))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Uma conta por forma de login. Email e senha é o provedor "credential",
+// com o hash da senha em `password`. Login com Google entraria aqui depois.
+model Account {
+  id                    String    @id @onCreate(cuid(2))
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Códigos temporários (verificação de email, troca de senha).
+model Verification {
+  id         String   @id @onCreate(cuid(2))
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([identifier])
 }
 
 model Entry {

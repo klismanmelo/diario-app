@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import type { NotaResumo } from "@/app/actions/listEntry";
+import type { NotaResumo } from "@/app/services/anotacoes";
 import NotaCard from "./nota-card";
 import { tipos, type TipoId } from "./tipos";
 

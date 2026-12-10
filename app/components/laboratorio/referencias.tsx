@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Referencia } from "@/app/actions/laboratorio";
+import type { Referencia } from "@/app/services/laboratorio";
 import { ORIGENS_REFERENCIA } from "@/app/libs/laboratorio";
 
 const formatDia = new Intl.DateTimeFormat("pt-BR", {

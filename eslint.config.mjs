@@ -15,6 +15,11 @@ const eslintConfig = defineConfig([
     // Arquivos gerados pelo Prisma (`prisma contract emit` e migrações)
     "migrations/**",
     "src/prisma/contract.d.ts",
+    // Skills de agentes copiadas pelo `prisma skills sync` (npm install)
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
   ]),
 ]);
 

@@ -1,13 +1,13 @@
 // app/bemvindo/page.tsx
 import { Suspense } from "react";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import Welcome from "../components/welcome";
-import { obterResumo } from "@/app/actions/listEntry";
+import { obterResumo } from "@/app/services/anotacoes";
 
 async function WelcomeComDados() {
-    await connection(); // adia para o momento da requisição
-    const { stats, lastNote } = await obterResumo();
-    return <Welcome stats={stats} lastNote={lastNote} />;
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
+    const { stats, lastNote } = await obterResumo(usuario.id);
+    return <Welcome stats={stats} lastNote={lastNote} nomeConta={usuario.nome} />;
 }
 
 export default function HomePage() {

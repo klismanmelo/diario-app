@@ -1,17 +1,17 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import AppShell from "../components/app-shell";
 import ListaAnotacoes from "../components/lista-anotacoes";
-import { listarEntradas } from "@/app/actions/listEntry";
+import { listarEntradas } from "@/app/services/anotacoes";
 
 type PageProps = {
     searchParams: Promise<{ salva?: string | string[] }>;
 };
 
 async function AnotacoesComDados({ searchParams }: PageProps) {
-    await connection(); // dados do banco, sempre na hora da requisição
-    const [{ salva }, notas] = await Promise.all([searchParams, listarEntradas()]);
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
+    const [{ salva }, notas] = await Promise.all([searchParams, listarEntradas(usuario.id)]);
     const salvaId = typeof salva === "string" ? salva : null;
 
     return <ListaAnotacoes notas={notas} salvaId={salvaId} />;

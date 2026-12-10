@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
+import ContaUsuario from "./conta-usuario";
 import { navItems } from "./nav-items";
 import { useCorDestaque } from "../libs/cor-destaque";
 
@@ -54,6 +55,8 @@ export default function Sidebar() {
                     );
                 })}
             </nav>
+
+            <ContaUsuario />
         </aside>
     );
 }

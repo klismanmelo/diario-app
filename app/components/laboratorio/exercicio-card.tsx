@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ExercicioResumo } from "@/app/actions/laboratorio";
+import type { ExercicioResumo } from "@/app/services/laboratorio";
 import { CATEGORIAS, NIVEIS, ORIGENS_EXERCICIO, STATUS } from "@/app/libs/laboratorio";
 
 type ExercicioCardProps = {

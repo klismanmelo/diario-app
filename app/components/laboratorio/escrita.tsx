@@ -3,11 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-    finalizarExercicio,
-    salvarRascunho,
-    type ExercicioCompleto,
-} from "@/app/actions/laboratorio";
+import { api } from "@/app/libs/api";
+import type { ExercicioCompleto } from "@/app/services/laboratorio";
 import Proposta from "./proposta";
 import Referencias from "./referencias";
 
@@ -86,7 +83,7 @@ export default function Escrita({ exercicio }: { exercicio: ExercicioCompleto })
         segundosRef.current = 0;
         setEstado({ tipo: "salvando" });
 
-        const res = await salvarRascunho({ exercicioId: exercicio.id, conteudo, segundos });
+        const res = await api.laboratorio.salvarRascunho(exercicio.id, conteudo, segundos);
         salvandoRef.current = false;
 
         if (!res.ok) {
@@ -165,11 +162,7 @@ export default function Escrita({ exercicio }: { exercicio: ExercicioCompleto })
         const segundos = segundosRef.current;
         segundosRef.current = 0;
 
-        const res = await finalizarExercicio({
-            exercicioId: exercicio.id,
-            conteudo: textoRef.current,
-            segundos,
-        });
+        const res = await api.laboratorio.finalizar(exercicio.id, textoRef.current, segundos);
         if (!res.ok) {
             segundosRef.current += segundos;
             setFinalizando(false);

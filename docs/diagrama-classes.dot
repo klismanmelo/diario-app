@@ -6,7 +6,19 @@ digraph G {
 
   User [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
     <TR><TD BGCOLOR="#2D3748"><FONT COLOR="white"><B>User</B></FONT></TD></TR>
-    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ email: String «unique»<BR/>+ name: String?</TD></TR></TABLE>>];
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ email: String «unique»<BR/>+ name: String?<BR/>+ emailVerified: Boolean = false<BR/>+ image: String?<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
+
+  Session [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#4A5568"><FONT COLOR="white"><B>Session</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">sessão de login (Better Auth)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ userId: String «FK»<BR/>+ token: String «unique»<BR/>+ expiresAt: DateTime<BR/>+ ipAddress: String?<BR/>+ userAgent: String?<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
+
+  Account [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#4A5568"><FONT COLOR="white"><B>Account</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">forma de login (Better Auth)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ userId: String «FK»<BR/>+ accountId: String<BR/>+ providerId: String<BR/>+ password: String? (hash)<BR/>+ accessToken: String?<BR/>+ refreshToken: String?<BR/>+ idToken: String?<BR/>+ accessTokenExpiresAt: DateTime?<BR/>+ refreshTokenExpiresAt: DateTime?<BR/>+ scope: String?<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
+
+  Verification [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#4A5568"><FONT COLOR="white"><B>Verification</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">código temporário (Better Auth)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ identifier: String<BR/>+ value: String<BR/>+ expiresAt: DateTime<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
 
   Entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
     <TR><TD BGCOLOR="#7c5cbf"><FONT COLOR="white"><B>Entry</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">anotação do diário</FONT></TD></TR>
@@ -47,6 +59,8 @@ digraph G {
       <TR><TD ALIGN="LEFT" BALIGN="LEFT">original<BR/>sintese</TD></TR></TABLE>>];
   }
 
+  User -> Session [arrowtail=diamond, dir=back, taillabel="1", headlabel="0..*", label="  sessões", labeldistance=2];
+  User -> Account [arrowtail=diamond, dir=back, taillabel="1", headlabel="0..*", label="  logins", labeldistance=2];
   User -> Entry [taillabel="1", headlabel="0..*", label="  escreve", labeldistance=2];
   User -> WritingExercise [taillabel="1", headlabel="0..*", label="  possui", labeldistance=2];
   WritingExercise -> ReferenceText [arrowtail=diamond, dir=back, taillabel="1", headlabel="0..2", label="  referências", labeldistance=2];

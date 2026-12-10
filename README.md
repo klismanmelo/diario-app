@@ -71,6 +71,15 @@ ao autoconhecimento e à escrita criativa. O Marginália reúne três experiênc
 
 ## 5. Principais funcionalidades
 
+### Conta
+
+- **Cadastro e login** (`/cadastro`, `/entrar`): email e senha (mínimo de 8 caracteres), com
+  [Better Auth](https://better-auth.com). A sessão fica num cookie `httpOnly` e dura 7 dias.
+- **Cada um vê só o que é seu:** anotações e exercícios ficam presos à conta. Quem não está
+  logado vai para o login e volta para a página que tentou abrir.
+- **Limite de tentativas:** 5 tentativas de login ou cadastro por minuto.
+- **Sair:** no fim da barra lateral (ou no cabeçalho, no celular).
+
 ### Diário
 
 - **Boas-vindas** (`/bemvindo`): saudação pelo horário e pelo nome, estatísticas (registros,
@@ -115,10 +124,12 @@ ao autoconhecimento e à escrita criativa. O Marginália reúne três experiênc
 | Camada | Ferramenta |
 | --- | --- |
 | Linguagem | TypeScript |
-| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) |
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Route Handlers) |
 | Interface | React 19, Tailwind CSS 4, fontes Inter e Newsreader |
 | Banco de dados | PostgreSQL |
 | ORM | [Prisma ORM 8](https://www.prisma.io) |
+| Autenticação | [Better Auth](https://better-auth.com) (email e senha), ligado direto no Postgres via `pg` |
+| Validação | [Zod](https://zod.dev) nas rotas da API |
 | Ambiente local | `prisma dev` (Prisma Composer): sobe o Postgres local sem instalar nada |
 | Inteligência artificial | [Ollama](https://ollama.com) com o modelo `llama3.2` (local e gratuito) |
 | Pesquisa de fontes | API da Wikipédia |
@@ -129,13 +140,15 @@ ao autoconhecimento e à escrita criativa. O Marginália reúne três experiênc
 ```
 .
 ├── app/
-│   ├── actions/          # Server Actions: anotações (createEntry, listEntry) e laboratorio.ts
+│   ├── api/              # API (Route Handlers): auth/, anotacoes/ e laboratorio/
+│   ├── services/         # Regras e acesso ao banco: anotacoes, laboratorio, adocao
+│   ├── entrar/, cadastro/ # Login e cadastro
 │   ├── anotacoes/        # Lista (/anotacoes) e edição (/anotacoes/[id])
 │   ├── bemvindo/         # Tela inicial
 │   ├── pagina/           # Escolha de categoria + editor de nova anotação
 │   ├── laboratorio/      # Laboratório de Escrita: início, novo, [id] e histórico
 │   ├── components/       # Componentes de interface (laboratorio/ à parte)
-│   ├── libs/             # Funções auxiliares (rascunhos, categorias, cores…)
+│   ├── libs/             # Auxiliares: auth (Better Auth), sessao, api (cliente), esquemas (Zod)…
 │   │   ├── ia/           # Provedor de IA (Ollama) e agente gerador de exercícios
 │   │   └── pesquisa/     # Busca de fontes na Wikipédia e verificação das URLs
 │   ├── globals.css       # Cores e tipografia
@@ -145,9 +158,10 @@ ao autoconhecimento e à escrita criativa. O Marginália reúne três experiênc
 ├── migrations/           # Migrações do banco
 ├── scripts/              # Testes do Laboratório e geração de amostras
 ├── src/prisma/           # contract.prisma (modelo de dados) e cliente do banco
+├── proxy.ts              # Manda quem não está logado para /entrar
 ├── module.ts             # Raiz do app Composer (usada pelo `prisma dev`)
 ├── prisma.config.ts      # Configuração do Prisma
-├── seed-user.ts          # Cria o usuário padrão
+├── seed-user.ts          # Cria o usuário antigo, de antes do login (só para testar a adoção)
 └── seed-laboratorio.ts   # Exercícios de exemplo do Laboratório
 ```
 
@@ -167,16 +181,19 @@ ao autoconhecimento e à escrita criativa. O Marginália reúne três experiênc
 npm install
 cp .env.example .env
 
-# 2. Subir o banco local, aplicar as migrações e iniciar o Next.js
-npm run dev
+# 2. Gerar o segredo da sessão e colar em BETTER_AUTH_SECRET no .env
+openssl rand -base64 32
 
-# 3. Em outro terminal, na primeira vez: criar o usuário dono do diário
-npm run seed          # imprime DEFAULT_USER_ID=...
+# 3. Subir o banco local, aplicar as migrações e iniciar o Next.js
+npm run dev
 ```
 
-4. Cole o id impresso em `DEFAULT_USER_ID` no `.env` (o Next recarrega sozinho).
-5. Opcional: `npm run seed:lab` cria exercícios de exemplo no Laboratório.
-6. Abra http://localhost:3000.
+4. Abra http://localhost:3000 e crie sua conta em **Criar conta**.
+5. Opcional, em outro terminal: `npm run seed:lab -- seu@email.com` cria exercícios de exemplo no Laboratório.
+
+**Já usava o app antes do login?** As anotações antigas estão no usuário do `DEFAULT_USER_ID`.
+Depois de criar a conta, rode `npm run auth:adotar -- seu@email.com` para passar tudo para ela.
+O usuário antigo é apagado e o `DEFAULT_USER_ID` pode sair do `.env`.
 
 Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 
@@ -184,7 +201,9 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
-| `DEFAULT_USER_ID` | Sim | Id do usuário dono das anotações (ainda não há login). Gerado pelo `npm run seed`. |
+| `BETTER_AUTH_SECRET` | Sim | Segredo que assina os cookies de sessão (`openssl rand -base64 32`). |
+| `BETTER_AUTH_URL` | Sim | Endereço do app, igual ao do navegador. Local: `http://localhost:3000`. |
+| `DEFAULT_USER_ID` | Não | Só para `npm run auth:adotar`: id do usuário de antes do login. |
 | `DATABASE_URL` | Não | Só para scripts ou para usar outro Postgres sem o `prisma dev`. |
 | `LLM_PROVIDER` | Não | Provedor do modelo de linguagem. Hoje: `ollama` (padrão). |
 | `OLLAMA_URL` | Não | Endereço do Ollama. Padrão: `http://localhost:11434`. |
@@ -199,9 +218,9 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | --- | --- |
 | `npm run dev` | Banco local + migrações + `next dev` |
 | `npm run dev:stop` | Para o app e o banco local (os dados ficam) |
-| `npm run seed` | Cria (ou reaproveita) o usuário e imprime o id |
-| `npm run seed:lab` | Cria exercícios de exemplo do Laboratório |
-| `npm run test:lab` | Testa as Server Actions do Laboratório no banco local |
+| `npm run seed:lab -- email` | Cria exercícios de exemplo do Laboratório para a conta |
+| `npm run auth:adotar -- email` | Passa as anotações e exercícios de antes do login para a conta |
+| `npm run test:lab` | Testa os serviços do Laboratório e das anotações no banco local, inclusive que um usuário não vê os dados de outro |
 | `npm run test:gerador` | Testa o agente gerador com modelo e pesquisa simulados |
 | `npm run gerar:amostra` | Gera exercícios reais (Ollama + Wikipédia) no terminal, sem gravar |
 | `npm run db:url` | Mostra a connection string do banco local |
@@ -215,12 +234,19 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
   banco Prisma Postgres local (`diario.database`) junto com o serviço web. As migrações em
   `migrations/` são aplicadas automaticamente.
 - **Modelo de dados:** definido em [`src/prisma/contract.prisma`](src/prisma/contract.prisma).
+- **Autenticação:** o adaptador de Prisma do Better Auth ainda não suporta o Prisma 8. Por isso
+  o Better Auth grava direto no Postgres (`pg`), mas as tabelas `User`, `Session`, `Account` e
+  `Verification` continuam no contrato e são criadas pelas migrações do Prisma. Não rode
+  `npx auth migrate`.
 
 ### Tabelas
 
 | Entidade | Descrição | Principais campos |
 | --- | --- | --- |
-| **User** | Pessoa dona do diário | `id`, `email` (único), `name` |
+| **User** | Pessoa dona do diário | `id`, `email` (único), `name`, `emailVerified`, `image` |
+| **Session** | Sessão de login (Better Auth) | `token` (único), `expiresAt`, `ipAddress`, `userAgent`, `userId` |
+| **Account** | Forma de login (Better Auth). Email e senha é o provedor `credential` | `providerId`, `accountId`, `password` (hash), `userId` |
+| **Verification** | Códigos temporários (Better Auth) | `identifier`, `value`, `expiresAt` |
 | **Entry** | Anotação do diário | `title`, `content`, `tipo`, `userId`, `createdAt`, `updatedAt` |
 | **WritingExercise** | Exercício do Laboratório | `title`, `theme`, `centralQuestion`, `context`, `objective`, `category`, `difficulty`, `status`, `origin`, `completedAt` |
 | **ReferenceText** | Texto de referência de um exercício (posição 1 ou 2) | `title`, `content`, `author`, `sourceName`, `sourceUrl`, `publishedAt`, `consultedAt`, `referenceType`, `materialType` |
@@ -228,6 +254,7 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 
 ### Relacionamentos
 
+- Um **User** tem várias **Session** e **Account** (1:N), excluídas junto com ele (cascade).
 - Um **User** escreve várias **Entry** (1:N).
 - Um **User** possui vários **WritingExercise** (1:N).
 - Um **WritingExercise** tem até duas **ReferenceText** (1:N, únicas por `exerciseId` + `position`).

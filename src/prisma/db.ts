@@ -11,7 +11,7 @@ export const contract = contractFromJson<Contract>(contractJson);
  * Sob `npx prisma dev`, a URL do banco local vem do Composer (web.load()).
  * Fora dele (scripts como seed-user.ts), usa DATABASE_URL.
  */
-function databaseUrl(): string {
+export function databaseUrl(): string {
   try {
     return web.load().db.url;
   } catch {

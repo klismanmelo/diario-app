@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import AppShell from "../components/app-shell";
 import AcoesLaboratorio from "../components/laboratorio/gerar-exercicio";
 import ExercicioCard from "../components/laboratorio/exercicio-card";
-import { listarExercicios } from "@/app/actions/laboratorio";
+import { listarExercicios } from "@/app/services/laboratorio";
 
 async function ExerciciosComDados() {
-    await connection(); // dados do banco, sempre na hora da requisição
-    const exercicios = await listarExercicios();
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
+    const exercicios = await listarExercicios(usuario.id);
     const emAndamento = exercicios.filter((e) => e.status === "em_andamento");
     const disponiveis = exercicios.filter((e) => e.status === "disponivel");
     const concluidos = exercicios.filter((e) => e.status === "concluido").length;

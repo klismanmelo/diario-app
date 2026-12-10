@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
-import { atualizarEntrada, salvarEntrada } from "@/app/actions/createEntry";
+import { api } from "@/app/libs/api";
 import type { Tipo } from "./tipos";
 import { tipoDoTitulo } from "../libs/tipos-pensamento";
 import { useClientValue } from "../libs/local-store";
@@ -114,8 +114,8 @@ export default function Editor({ tipo, nota, onVoltar, onSalvo }: EditorProps) {
         setErro(null);
         startTransition(async () => {
             const res = nota
-                ? await atualizarEntrada({ id: nota.id, titulo, conteudo })
-                : await salvarEntrada({
+                ? await api.anotacoes.editar(nota.id, { titulo, conteudo })
+                : await api.anotacoes.criar({
                     titulo,
                     conteudo,
                     tipo: tipoDoTitulo(tipo.titulo),

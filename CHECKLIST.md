@@ -119,3 +119,40 @@ Com `npm run dev` rodando e o seed feito (`npm run seed` e `npm run seed:lab`):
 - [x] `npm run build` sem erros nem avisos.
 - [ ] Teste manual: gerar pelo botão, abrir o exercício e conferir as referências.
 
+## Autenticação (Better Auth)
+
+### Decisões
+- [x] Better Auth com email e senha, cadastro aberto por enquanto.
+- [x] Um só app Next.js, com as camadas separadas: API em `app/api/` (Route Handlers) e regras em `app/services/`.
+- [x] O adaptador de Prisma do Better Auth ainda não suporta o Prisma 8: ele usa um Pool do `pg` no mesmo banco, e as tabelas ficam no contrato do Prisma (migração `20261210T1607_autenticacao`, ref `dev` apontando para ela).
+- [x] `overrides` no `package.json`: o Better Auth pede Prisma 5 a 7 para o adaptador que não usamos.
+
+### Banco
+- [x] `User` com `emailVerified`, `image`, `createdAt` e `updatedAt`; novos `Session`, `Account` e `Verification`, com cascade a partir do `User`.
+- [x] Script `npm run auth:adotar -- email`: passa anotações e exercícios do usuário antigo (`DEFAULT_USER_ID`) para a conta nova e apaga o antigo.
+
+### Serviços e API
+- [x] `app/services/anotacoes.ts`, `laboratorio.ts` e `adocao.ts`: recebem o id do usuário e filtram tudo por ele.
+- [x] `app/libs/sessao.ts`: `getUsuarioAtual()`, `exigirUsuario()` (páginas) e `usuarioDaRequisicao()` (API).
+- [x] `/api/auth/*` (Better Auth), `/api/anotacoes`, `/api/anotacoes/resumo`, `/api/anotacoes/[id]`, `/api/laboratorio`, `/api/laboratorio/[id]`, `/api/laboratorio/[id]/resposta`, `/api/laboratorio/gerar`.
+- [x] Corpos validados com Zod (`app/libs/esquemas.ts`); respostas `{ ok, ... }` com 400, 401, 404 e 500.
+- [x] Server Actions removidas: os componentes do navegador usam a API (`app/libs/api.ts`) e as páginas do servidor chamam os serviços direto.
+
+### Segurança
+- [x] Senha com hash (scrypt, padrão do Better Auth), mínimo de 8 caracteres.
+- [x] Cookie de sessão `httpOnly` e `sameSite=lax` (`secure` em produção, com https).
+- [x] Limite de 5 tentativas por minuto em login e cadastro.
+- [x] `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` no `.env.example`.
+
+### Front
+- [x] Telas `/entrar` e `/cadastro` no visual do app, com mensagens de erro em português.
+- [x] `proxy.ts` manda quem não está logado para `/entrar?volta=...` e quem está logado para fora do login.
+- [x] Nome, email e "Sair" na sidebar; "Sair" no cabeçalho do celular. A saudação usa o nome da conta.
+
+### Qualidade
+- [x] `npm run test:lab`: isolamento entre dois usuários (exercícios e anotações) e a adoção dos dados.
+- [x] Teste pela API com curl: 401 sem login, cadastro, login, senha errada, limite de tentativas, sair, e outro usuário recebendo 404.
+- [x] Teste no navegador: cadastro, sair, login voltando para a página pedida.
+- [x] `npx tsc --noEmit`, `npm run lint` e `npm run build` limpos.
+- [x] README e diagrama de classes atualizados.
+- [ ] Você: criar sua conta e rodar `npm run auth:adotar -- seu@email.com`.

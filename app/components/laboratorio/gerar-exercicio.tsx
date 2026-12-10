@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { gerarExercicio } from "@/app/actions/laboratorio";
+import { api } from "@/app/libs/api";
 import { CATEGORIAS, NIVEIS, ehCategoria, ehNivel } from "@/app/libs/laboratorio";
 
 const campo =
@@ -42,7 +42,7 @@ export default function AcoesLaboratorio() {
     function gerar() {
         setErro(null);
         startTransition(async () => {
-            const r = await gerarExercicio(
+            const r = await api.laboratorio.gerar(
                 ehCategoria(categoria) ? categoria : undefined,
                 ehNivel(nivel) ? nivel : undefined,
             );

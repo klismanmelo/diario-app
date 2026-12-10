@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { criarExercicio, type NovaReferenciaInput } from "@/app/actions/laboratorio";
+import { api } from "@/app/libs/api";
+import type { NovaReferenciaInput } from "@/app/services/laboratorio";
 import {
     CATEGORIAS,
     NIVEIS,
@@ -105,7 +106,7 @@ export default function FormExercicio() {
         }));
 
         startTransition(async () => {
-            const res = await criarExercicio({
+            const res = await api.laboratorio.criar({
                 titulo,
                 tema,
                 questaoCentral,

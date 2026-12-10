@@ -2,17 +2,17 @@ import "dotenv/config";
 import { db } from "./src/prisma/db";
 
 /**
- * Cria exercícios de exemplo do Laboratório de Escrita para o usuário padrão.
+ * Cria exercícios de exemplo do Laboratório de Escrita para uma conta.
  * Idempotente: um exercício com o mesmo título para o mesmo usuário não é criado
- * de novo. Precisa do `npm run dev` rodando e do usuário criado (`npm run seed`).
+ * de novo. Precisa do `npm run dev` rodando e da conta criada em /cadastro.
  *
- *   npm run seed:lab
+ *   npm run seed:lab -- seu@email.com
  *
  * Todas as referências apontam para fontes reais e verificáveis. Os textos são
  * sínteses escritas para o app a partir dessas fontes (referenceType "sintese"),
  * não citações literais, e por isso não são atribuídos como texto do autor.
  */
-const EMAIL = process.env.SEED_USER_EMAIL ?? "eu@diario.local";
+const EMAIL = process.argv[2]?.trim().toLowerCase() || process.env.SEED_USER_EMAIL || "eu@diario.local";
 const CONSULTADO_EM = new Date("2026-12-10T00:00:00Z");
 
 type ReferenciaSeed = {
@@ -112,12 +112,11 @@ const EXERCICIOS: ExercicioSeed[] = [
 
 async function main() {
     const userId =
-        process.env.DEFAULT_USER_ID ??
         (await db.orm.public.User.where({ email: EMAIL }).first())?.id;
 
     if (!userId) {
         throw new Error(
-            "Usuário não encontrado. Rode `npm run seed` e preencha DEFAULT_USER_ID no .env.",
+            `Nenhuma conta com o email ${EMAIL}. Crie a conta em /cadastro e rode: npm run seed:lab -- seu@email.com`,
         );
     }
 

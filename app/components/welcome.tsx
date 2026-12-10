@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { LastNote, Stats } from "@/app/actions/listEntry";
+import type { LastNote, Stats } from "@/app/services/anotacoes";
 import { useClientValue, useLocalStorage } from "../libs/local-store";
 import NotaCard from "./nota-card";
 
 type WelcomeProps = {
     stats: Stats;
     lastNote: LastNote | null;
+    /** Nome da conta: usado na saudação enquanto a pessoa não escolhe outro. */
+    nomeConta?: string;
 };
 
 const NAME_KEY = "marginalia:nome";
@@ -19,12 +21,12 @@ function getGreeting(date = new Date()) {
     return "Boa noite";
 }
 
-export default function Welcome({ stats, lastNote }: WelcomeProps) {
+export default function Welcome({ stats, lastNote, nomeConta = "" }: WelcomeProps) {
     // Saudação e nome só no cliente (servidor usa "Olá" e nome vazio), sem erro de hidratação
     const greeting = useClientValue(() => getGreeting(), "Olá");
     const [name, setName] = useLocalStorage(NAME_KEY);
 
-    const trimmed = name.trim();
+    const trimmed = name.trim() || nomeConta.trim().split(/\s+/)[0] || "";
 
     const statItems = [
         { valor: stats.registros, label: "registros" },

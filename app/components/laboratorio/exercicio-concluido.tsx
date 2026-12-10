@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ExercicioCompleto } from "@/app/actions/laboratorio";
+import type { ExercicioCompleto } from "@/app/services/laboratorio";
 import Proposta from "./proposta";
 import Referencias from "./referencias";
 

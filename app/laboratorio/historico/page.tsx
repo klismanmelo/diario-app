@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import AppShell from "../../components/app-shell";
 import ExercicioCard from "../../components/laboratorio/exercicio-card";
-import { listarExercicios } from "@/app/actions/laboratorio";
+import { listarExercicios } from "@/app/services/laboratorio";
 
 async function HistoricoComDados() {
-    await connection();
-    const concluidos = await listarExercicios("concluido");
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
+    const concluidos = await listarExercicios(usuario.id, "concluido");
 
     if (concluidos.length === 0) {
         return (

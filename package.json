@@ -13,6 +13,7 @@
     "db:url": "prisma dev url diario.database",
     "seed": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-user.ts",
     "seed:lab": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-laboratorio.ts",
+    "auth:adotar": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx scripts/adotar-dados.ts",
     "test:lab": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx --tsconfig scripts/tsconfig.test.json scripts/testar-laboratorio.ts",
     "test:gerador": "tsx --tsconfig scripts/tsconfig.test.json scripts/testar-gerador.ts",
     "gerar:amostra": "tsx --tsconfig scripts/tsconfig.test.json scripts/gerar-amostra.ts",
@@ -22,11 +23,13 @@
     "@prisma/composer": "0.40.0",
     "@prisma/composer-prisma-cloud": "0.40.0",
     "@prisma/orm-postgres": "^8.0.0-rc.25",
+    "better-auth": "^1.7.30",
     "dotenv": "^18.0.10",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@prisma/cli-engine": "^0.10.4",
@@ -40,5 +43,13 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "better-auth": {
+      "prisma": "$prisma"
+    },
+    "@better-auth/prisma-adapter": {
+      "prisma": "$prisma"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import type { NotaResumo } from "@/app/actions/listEntry";
+import type { NotaResumo } from "@/app/services/anotacoes";
 import { tipoPorId } from "./tipos";
 
 type NotaCardProps = {

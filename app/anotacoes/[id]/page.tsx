@@ -1,17 +1,17 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { exigirUsuario } from "@/app/libs/sessao";
 import EditarNota from "../../components/editar-nota";
-import { obterEntrada } from "@/app/actions/listEntry";
+import { obterEntrada } from "@/app/services/anotacoes";
 
 type PageProps = {
     params: Promise<{ id: string }>;
 };
 
 async function NotaComDados({ params }: PageProps) {
-    await connection();
+    const usuario = await exigirUsuario(); // sessão: só na hora da requisição
     const { id } = await params;
-    const nota = await obterEntrada(id);
+    const nota = await obterEntrada(usuario.id, id);
     if (!nota) notFound();
 
     return <EditarNota nota={nota} />;
