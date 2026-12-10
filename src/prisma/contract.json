@@ -445,6 +445,16 @@
                   "kind": "scalar"
                 }
               },
+              "origin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "OrigemExercicio"
+                  }
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -561,6 +571,9 @@
                 },
                 "objective": {
                   "column": "objective"
+                },
+                "origin": {
+                  "column": "origin"
                 },
                 "status": {
                   "column": "status"
@@ -723,6 +736,14 @@
                 "desafio"
               ],
               "typeName": "NivelDificuldade"
+            },
+            "OrigemExercicio": {
+              "kind": "postgres-enum",
+              "members": [
+                "manual",
+                "ia"
+              ],
+              "typeName": "OrigemExercicio"
             },
             "OrigemReferencia": {
               "kind": "postgres-enum",
@@ -1084,6 +1105,24 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "origin": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "manual"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "OrigemExercicio"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OrigemExercicio",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "status": {
                   "codecId": "pg/enum@1",
                   "dataType": "pg/enum",
@@ -1297,6 +1336,13 @@
                 "desafio"
               ]
             },
+            "OrigemExercicio": {
+              "kind": "valueSet",
+              "values": [
+                "manual",
+                "ia"
+              ]
+            },
             "OrigemReferencia": {
               "kind": "valueSet",
               "values": [
@@ -1327,7 +1373,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7a5f1ef2199b474d8a80d39a7f9bcbcb31ce5a3c4f9d736ff0ba3a0ee116ec66"
+    "storageHash": "21df9ca086593e2fb69df3615c84ddb98546b7af914fd3ef352a9e2b4b9681ca"
   },
   "execution": {
     "executionHash": "a3f0e60b62d31bfe2063862948ab62d4e0ef563eb9e72242977cee6246d2b39d",

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7a5f1ef2199b474d8a80d39a7f9bcbcb31ce5a3c4f9d736ff0ba3a0ee116ec66'>;
+  StorageHashBase<'21df9ca086593e2fb69df3615c84ddb98546b7af914fd3ef352a9e2b4b9681ca'>;
 export type ExecutionHash =
   ExecutionHashBase<'a3f0e60b62d31bfe2063862948ab62d4e0ef563eb9e72242977cee6246d2b39d'>;
 export type ProfileHash =
@@ -316,6 +316,7 @@ type FieldTypeOverrides = {
           readonly output: 'exploracao' | 'aprofundamento' | 'desafio';
           readonly input: 'exploracao' | 'aprofundamento' | 'desafio';
         };
+        readonly origin: { readonly output: 'manual' | 'ia'; readonly input: 'manual' | 'ia' };
         readonly status: {
           readonly output: 'disponivel' | 'em_andamento' | 'concluido';
           readonly input: 'disponivel' | 'em_andamento' | 'concluido';
@@ -385,6 +386,7 @@ type ColumnTypeOverrides = {
         readonly output: 'exploracao' | 'aprofundamento' | 'desafio';
         readonly input: 'exploracao' | 'aprofundamento' | 'desafio';
       };
+      readonly origin: { readonly output: 'manual' | 'ia'; readonly input: 'manual' | 'ia' };
       readonly status: {
         readonly output: 'disponivel' | 'em_andamento' | 'concluido';
         readonly input: 'disponivel' | 'em_andamento' | 'concluido';
@@ -453,6 +455,7 @@ export namespace Models {
     difficulty: FieldOutputTypes['public']['WritingExercise']['difficulty'];
     id: FieldOutputTypes['public']['WritingExercise']['id'];
     objective: FieldOutputTypes['public']['WritingExercise']['objective'];
+    origin: FieldOutputTypes['public']['WritingExercise']['origin'];
     status: FieldOutputTypes['public']['WritingExercise']['status'];
     theme: FieldOutputTypes['public']['WritingExercise']['theme'];
     title: FieldOutputTypes['public']['WritingExercise']['title'];
@@ -769,6 +772,17 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly origin: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'manual'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'OrigemExercicio' };
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'pg/enum';
                   readonly codecId: 'pg/enum@1';
@@ -933,6 +947,10 @@ type ContractBase = Omit<
             readonly NivelDificuldade: {
               readonly kind: 'valueSet';
               readonly values: readonly ['exploracao', 'aprofundamento', 'desafio'];
+            };
+            readonly OrigemExercicio: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['manual', 'ia'];
             };
             readonly OrigemReferencia: {
               readonly kind: 'valueSet';
@@ -1244,6 +1262,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly origin: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'OrigemExercicio' };
+                };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: {
@@ -1319,6 +1345,7 @@ type ContractBase = Omit<
                 readonly difficulty: { readonly column: 'difficulty' };
                 readonly id: { readonly column: 'id' };
                 readonly objective: { readonly column: 'objective' };
+                readonly origin: { readonly column: 'origin' };
                 readonly status: { readonly column: 'status' };
                 readonly theme: { readonly column: 'theme' };
                 readonly title: { readonly column: 'title' };

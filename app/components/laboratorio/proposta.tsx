@@ -1,5 +1,5 @@
 import type { ExercicioCompleto } from "@/app/actions/laboratorio";
-import { CATEGORIAS, NIVEIS } from "@/app/libs/laboratorio";
+import { CATEGORIAS, NIVEIS, ORIGENS_EXERCICIO } from "@/app/libs/laboratorio";
 
 /** Tema, categoria, nível, contexto, objetivo e questão central do exercício. */
 export default function Proposta({
@@ -17,6 +17,11 @@ export default function Proposta({
                 {CATEGORIAS[exercicio.categoria]}
                 <span className="text-muted" aria-hidden="true">·</span>
                 <span className="text-muted">Nível: {NIVEIS[exercicio.nivel]}</span>
+                {exercicio.origem === "ia" && (
+                    <span className="ml-1 rounded-full border border-line px-2 text-[12px] font-normal text-muted">
+                        {ORIGENS_EXERCICIO.ia}
+                    </span>
+                )}
             </p>
 
             <h1

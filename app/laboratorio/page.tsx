@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import AppShell from "../components/app-shell";
+import AcoesLaboratorio from "../components/laboratorio/gerar-exercicio";
 import ExercicioCard from "../components/laboratorio/exercicio-card";
 import { listarExercicios } from "@/app/actions/laboratorio";
 
@@ -19,7 +20,7 @@ async function ExerciciosComDados() {
                     Nenhum exercício esperando por você.
                 </p>
                 <p className="mt-2 text-[16px] leading-[26px] text-muted">
-                    Cadastre uma proposta com dois textos de referência para começar.
+                    Gere uma proposta com IA ou cadastre uma à mão, com dois textos de referência.
                     {concluidos > 0 && " Os exercícios que você já fez estão no histórico."}
                 </p>
                 <Link
@@ -92,20 +93,7 @@ export default function LaboratorioPage() {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-3">
-                        <Link
-                            href="/laboratorio/historico"
-                            className="inline-flex h-[41px] items-center rounded-full border border-line px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lab"
-                        >
-                            Histórico
-                        </Link>
-                        <Link
-                            href="/laboratorio/novo"
-                            className="inline-flex h-[41px] items-center rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lab"
-                        >
-                            Cadastrar exercício
-                        </Link>
-                    </div>
+                    <AcoesLaboratorio />
                 </div>
 
                 <Suspense fallback={<Carregando />}>

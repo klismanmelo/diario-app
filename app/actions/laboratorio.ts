@@ -3,12 +3,20 @@
 import { db } from "@/src/prisma/db";
 import { revalidatePath } from "next/cache";
 import {
+    criarProvedor,
+    ehErroIA,
+    lerConfigIA,
+} from "../libs/ia";
+import { gerarExercicioIA } from "../libs/ia/gerador";
+import { PesquisaWikipedia } from "../libs/pesquisa/wikipedia";
+import {
     ehCategoria,
     ehNivel,
     ehOrigemReferencia,
     ehStatus,
     type Categoria,
     type Nivel,
+    type OrigemExercicio,
     type OrigemReferencia,
     type StatusExercicio,
 } from "../libs/laboratorio";
@@ -29,6 +37,7 @@ export type ExercicioResumo = {
     categoria: Categoria;
     nivel: Nivel;
     status: StatusExercicio;
+    origem: OrigemExercicio;
     criadoEm: string;
     atualizadoEm: string;
     concluidoEm: string | null;
@@ -123,6 +132,7 @@ type ExercicioRow = {
     category: string;
     difficulty: string;
     status: string;
+    origin: string;
     createdAt: Date | string;
     updatedAt: Date | string;
     completedAt: Date | string | null;
@@ -161,6 +171,7 @@ const CAMPOS_EXERCICIO = [
     "category",
     "difficulty",
     "status",
+    "origin",
     "createdAt",
     "updatedAt",
     "completedAt",
@@ -200,6 +211,7 @@ function paraResumo(e: ExercicioRow): ExercicioResumo {
         categoria: e.category as Categoria,
         nivel: e.difficulty as Nivel,
         status: e.status as StatusExercicio,
+        origem: e.origin === "ia" ? "ia" : "manual",
         criadoEm: iso(e.createdAt),
         atualizadoEm: iso(e.updatedAt),
         concluidoEm: isoOuNull(e.completedAt),
@@ -372,6 +384,14 @@ function validarExercicio(input: NovoExercicioInput): string | null {
 export async function criarExercicio(
     input: NovoExercicioInput,
 ): Promise<Resultado> {
+    return inserirExercicio(input, "manual");
+}
+
+/** Grava o exercício e as referências. A origem não vem do formulário. */
+async function inserirExercicio(
+    input: NovoExercicioInput,
+    origem: OrigemExercicio,
+): Promise<Resultado> {
     const userId = usuarioAtual();
     if (!userId) {
         return { ok: false, error: "DEFAULT_USER_ID não configurado no .env." };
@@ -392,6 +412,7 @@ export async function criarExercicio(
                 objective: textoOuNull(input.objetivo),
                 category: input.categoria,
                 difficulty: input.nivel,
+                origin: origem,
             });
 
             for (const [i, r] of input.referencias.entries()) {
@@ -527,4 +548,63 @@ export async function finalizarExercicio(
     input: SalvarRespostaInput,
 ): Promise<SalvoResultado> {
     return gravarResposta(input, true);
+}
+
+/* ------------------------------------------------------------------ */
+/* Geração por IA (Fase 2)                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Pede ao agente um exercício novo e grava como "Gerado por IA". Categoria e
+ * nível são opcionais: sem eles, o agente escolhe (equilíbrio 40/30/30 do .env).
+ * Pode levar de 30 s a alguns minutos com um modelo local.
+ */
+export async function gerarExercicio(
+    categoria?: Categoria,
+    nivel?: Nivel,
+): Promise<Resultado> {
+    const userId = usuarioAtual();
+    if (!userId) {
+        return { ok: false, error: "DEFAULT_USER_ID não configurado no .env." };
+    }
+    if (categoria !== undefined && !ehCategoria(categoria)) {
+        return { ok: false, error: "Escolha uma categoria válida." };
+    }
+    if (nivel !== undefined && !ehNivel(nivel)) {
+        return { ok: false, error: "Escolha um nível válido." };
+    }
+
+    const inicio = Date.now();
+    try {
+        const config = lerConfigIA();
+        const anteriores = (await listarExercicios()).map((e) => ({
+            categoria: e.categoria,
+            titulo: e.titulo,
+            tema: e.tema,
+            criadoEm: e.criadoEm,
+        }));
+
+        const exercicio = await gerarExercicioIA(
+            { categoria, nivel },
+            {
+                provedor: criarProvedor(config),
+                pesquisa: new PesquisaWikipedia(),
+                anteriores,
+                distribuicao: config.distribuicao,
+                aoAvancar: (etapa, detalhe) =>
+                    console.info(`[gerarExercicio] ${etapa}${detalhe ? `: ${detalhe}` : ""}`),
+            },
+        );
+
+        const r = await inserirExercicio(exercicio, "ia");
+        console.info(`[gerarExercicio] ${r.ok ? "gravado" : "falhou"} em ${Math.round((Date.now() - inicio) / 1000)} s`);
+        return r;
+    } catch (e) {
+        if (ehErroIA(e)) {
+            console.warn(`[gerarExercicio] ${e.codigo}: ${e.message}`);
+            return { ok: false, error: e.message };
+        }
+        console.error("Erro ao gerar exercício:", e);
+        return { ok: false, error: "Não foi possível gerar o exercício. Tente novamente." };
+    }
 }

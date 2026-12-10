@@ -67,7 +67,12 @@ export default function Referencias({ referencias }: { referencias: Referencia[]
                     <h3 className="mt-2 font-serif text-[24px] leading-8 text-foreground">
                         {ref.titulo}
                     </h3>
-                    {ref.autor && <p className="mt-1 text-[14px] text-muted">{ref.autor}</p>}
+                    {ref.autor && (
+                        <p className="mt-1 text-[14px] text-muted">
+                            {/* A síntese não é atribuída ao autor da fonte. */}
+                            {ref.origem === "sintese" ? `Autoria da fonte: ${ref.autor}` : ref.autor}
+                        </p>
+                    )}
 
                     <div className="mt-4 space-y-4 font-serif text-[18px] leading-[1.6] text-foreground/90">
                         {ref.conteudo.split(/\n{2,}/).map((p, i) => (

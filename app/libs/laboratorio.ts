@@ -35,10 +35,17 @@ export const ORIGENS_REFERENCIA = {
     sintese: "Síntese a partir da fonte",
 } as const;
 
+/** Como o exercício foi criado. */
+export const ORIGENS_EXERCICIO = {
+    manual: "Cadastrado à mão",
+    ia: "Gerado por IA",
+} as const;
+
 export type Categoria = keyof typeof CATEGORIAS;
 export type Nivel = keyof typeof NIVEIS;
 export type StatusExercicio = keyof typeof STATUS;
 export type OrigemReferencia = keyof typeof ORIGENS_REFERENCIA;
+export type OrigemExercicio = keyof typeof ORIGENS_EXERCICIO;
 
 export function ehCategoria(v: unknown): v is Categoria {
     return typeof v === "string" && v in CATEGORIAS;

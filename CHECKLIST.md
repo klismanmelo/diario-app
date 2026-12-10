@@ -90,3 +90,32 @@ Com `npm run dev` rodando e o seed feito (`npm run seed` e `npm run seed:lab`):
 10. **Histórico**: em "Histórico", o exercício aparece; ele saiu da lista de disponíveis e em andamento.
 11. **Diário intacto**: escreva e salve uma anotação normal em "Pagina" e confira que ela aparece em "Minhas anotações" e não no Laboratório.
 
+## Laboratório de Escrita, fase 2 (agente gerador)
+
+### Decisões
+- [x] Modelo local com Ollama (`llama3.2:latest`), escolhido pelo `.env`, atrás da interface `ProvedorLLM` para trocar depois pela API do Claude.
+- [x] Pesquisa de fontes na API da Wikipédia (gratuita, sem chave), separada do modelo: o modelo nunca escolhe nem inventa fontes.
+
+### Banco de dados
+- [x] Campo `origin` (`manual` | `ia`) em `WritingExercise`, padrão `manual`. Migração `20261210T0107_exercicio_origem` (ref `dev` apontando para ela).
+
+### Módulo de IA (`app/libs/ia/`, `app/libs/pesquisa/`)
+- [x] Provedor Ollama com saída em JSON Schema, validação e até 3 novas tentativas.
+- [x] Erros com mensagem clara: Ollama desligado, modelo não baixado, tempo esgotado, limite de uso, resposta fora do formato e falta de fontes.
+- [x] Orquestração em 4 etapas: contexto, tema (40/30/30 configurável, sem repetir os temas recentes), proposta e referências.
+- [x] Verificação das fontes: o artigo existe, não é desambiguação, tem texto suficiente e a URL responde. Guarda autor, fonte, última revisão e data de consulta.
+- [x] Síntese marcada como `sintese` e não atribuída ao autor da fonte; se falhar, o trecho original entra como `original`.
+- [x] Ajustes para o modelo de 3B: limpeza de escapes e linhas em branco no texto do modelo, síntese recusada quando não fala do assunto do artigo, e o prompt do tema reforça a categoria.
+
+### App
+- [x] Server action `gerarExercicio(categoria?, nivel?)`, gravando pelo mesmo caminho do `criarExercicio`.
+- [x] Botão "Gerar exercício" em `/laboratorio`, com categoria e nível opcionais, carregamento com tempo decorrido e erro com "Tentar de novo".
+- [x] Selo "Gerado por IA" no card e na proposta.
+
+### Qualidade
+- [x] `npm run test:gerador`: 14 testes com modelo e pesquisa falsos.
+- [x] `npx tsc --noEmit` e `npm run lint` limpos.
+- [x] `npm run gerar:amostra` com o Ollama em 4 categorias e níveis (30 a 53 s cada).
+- [x] `npm run build` sem erros nem avisos.
+- [ ] Teste manual: gerar pelo botão, abrir o exercício e conferir as referências.
+

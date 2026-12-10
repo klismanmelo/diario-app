@@ -121,6 +121,8 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | `npm run seed` | Cria (ou reaproveita) o usuário dono do diário e imprime o id |
 | `npm run seed:lab` | Cria exercícios de exemplo do Laboratório de Escrita (idempotente) |
 | `npm run test:lab` | Testa as server actions do Laboratório contra o banco local (cria e apaga um exercício) |
+| `npm run test:gerador` | Testa o agente gerador com um modelo e uma pesquisa falsos (sem rede e sem banco) |
+| `npm run gerar:amostra` | Gera exercícios de verdade (Ollama + Wikipédia) e mostra no terminal, sem gravar |
 | `npm run db:url` | Mostra a connection string do banco local (para um cliente SQL) |
 | `npm run next:dev` | Roda só o Next, usando o `DATABASE_URL` do `.env` |
 | `npm run build` / `npm start` | Build e servidor de produção |
@@ -133,6 +135,11 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | --- | --- | --- |
 | `DEFAULT_USER_ID` | Sim | Id do usuário dono das anotações (ainda não há login). Gerado pelo `npm run seed`. |
 | `DATABASE_URL` | Não | Só para scripts ou para usar outro Postgres sem o `prisma dev`. |
+| `LLM_PROVIDER` | Não | Provedor do modelo de linguagem do agente. Hoje: `ollama` (padrão). |
+| `OLLAMA_URL` | Não | Endereço do Ollama. Padrão: `http://localhost:11434`. |
+| `LLM_MODEL` | Não | Modelo usado pelo agente. Padrão: `llama3.2:latest`. |
+| `LLM_TIMEOUT_MS` | Não | Tempo máximo de cada chamada ao modelo. Padrão: `120000`. |
+| `LAB_DISTRIBUICAO` | Não | Pesos de tema familiar, nova perspectiva e descoberta. Padrão: `40,30,30`. |
 
 Veja [`.env.example`](.env.example).
 
@@ -148,6 +155,8 @@ Veja [`.env.example`](.env.example).
 │   ├── pagina/           # Escolha de categoria + editor de nova anotação
 │   ├── components/       # UI: sidebar, navegação mobile, editor, cards… (laboratorio/ à parte)
 │   ├── libs/             # Helpers (localStorage, rascunhos, categorias, rótulos do Laboratório, cor de destaque)
+│   │   ├── ia/           # Módulo de IA: provedor (Ollama), validação do JSON e o gerador de exercícios
+│   │   └── pesquisa/     # Busca de fontes reais (API da Wikipédia) e verificação das URLs
 │   ├── globals.css       # Tokens de cor e tipografia
 │   └── layout.tsx
 ├── composer/             # Declaração do app para o Prisma Composer (banco + serviço web)
@@ -155,7 +164,7 @@ Veja [`.env.example`](.env.example).
 ├── src/prisma/           # contract.prisma, artefatos gerados e o cliente `db`
 ├── module.ts             # Raiz do app Composer (usada pelo `prisma dev`)
 ├── prisma.config.ts      # Configuração do Prisma (ORM + Composer)
-├── scripts/              # Teste das actions do Laboratório (npm run test:lab)
+├── scripts/              # Testes do Laboratório (test:lab, test:gerador) e gerar:amostra
 ├── seed-user.ts          # Cria o usuário padrão (idempotente)
 ├── seed-laboratorio.ts   # Exercícios de exemplo do Laboratório (idempotente)
 └── CHECKLIST.md          # Checklist de melhorias do projeto
@@ -173,16 +182,43 @@ Definido em [`src/prisma/contract.prisma`](src/prisma/contract.prisma):
 Laboratório de Escrita (separado das `Entry` do diário):
 
 - **WritingExercise**: proposta de escrita do usuário (`title`, `theme`, `centralQuestion`,
-  `context`, `objective`, `category`, `difficulty`, `status`, `createdAt`, `updatedAt`,
-  `completedAt`).
+  `context`, `objective`, `category`, `difficulty`, `status`, `origin` (`manual` ou `ia`),
+  `createdAt`, `updatedAt`, `completedAt`).
 - **ReferenceText**: as referências do exercício, na ordem `position` (1 e 2), com `title`,
   `content`, `author`, `sourceName`, `sourceUrl`, `publishedAt`, `consultedAt`,
   `referenceType` (`original` ou `sintese`) e `materialType`.
 - **WritingResponse**: o texto do usuário, um por exercício (`content`, `writingSeconds`,
   `startedAt`, `completedAt`, `updatedAt`).
 - Enums: **CategoriaExercicio**, **NivelDificuldade** (`exploracao`, `aprofundamento`,
-  `desafio`), **StatusExercicio** (`disponivel`, `em_andamento`, `concluido`) e
-  **OrigemReferencia**.
+  `desafio`), **StatusExercicio** (`disponivel`, `em_andamento`, `concluido`),
+  **OrigemReferencia** e **OrigemExercicio** (`manual`, `ia`).
+
+## Agente gerador de exercícios
+
+O botão **Gerar exercício**, em `/laboratorio`, pede ao agente uma proposta completa. A categoria
+e o nível são opcionais. O exercício é gravado como "Gerado por IA".
+
+**Pré-requisitos:** o [Ollama](https://ollama.com) aberto no computador, com o modelo do `.env`
+baixado (`ollama pull llama3.2`), e acesso à internet para a Wikipédia.
+
+A geração (`app/libs/ia/gerador/`) tem 4 etapas:
+
+1. **Contexto:** quantos exercícios existem por categoria e quais foram os temas recentes.
+2. **Tema:** sorteia entre tema familiar, nova perspectiva e descoberta (`LAB_DISTRIBUICAO`),
+   escolhe a categoria e pede ao modelo um assunto que não repita os recentes, mais dois termos
+   de busca com ângulos diferentes.
+3. **Proposta:** título, questão central aberta, contexto e objetivo, sem direcionar a resposta.
+4. **Referências:** busca os termos na API da Wikipédia, pega dois artigos diferentes, confere se
+   cada URL responde e guarda autor, fonte, data da última revisão e data de consulta. O modelo
+   escreve uma síntese de cada artigo usando só o texto dele, marcada como `sintese`. Se a síntese
+   não vier no formato certo, o trecho do próprio artigo entra como `original`.
+
+O modelo nunca escolhe nem inventa fontes: título, URL e autoria vêm da API. Se não houver duas
+fontes verificáveis, o agente tenta outro tema (até 3 vezes) e, se não der, mostra o erro sem gravar.
+
+As respostas do modelo são pedidas em JSON Schema (`format` do Ollama), validadas e repetidas
+até 3 vezes quando vêm fora do formato. Para trocar de provedor, implemente `ProvedorLLM`
+(`app/libs/ia/provedor.ts`) e registre em `criarProvedor` (`app/libs/ia/index.ts`).
 
 ## Banco de dados e migrações
 
@@ -209,7 +245,8 @@ npx prisma migration ref set dev <pasta-da-nova-migração>
 - [x] Banco local com `prisma dev`
 - [x] **Laboratório de Escrita, fase 1**: exercícios cadastrados à mão, referências, editor com
   salvamento automático, finalização e histórico
-- [ ] Laboratório, fase 2: agente que pesquisa temas e monta os exercícios com fontes verificáveis
+- [x] **Laboratório de Escrita, fase 2**: agente que escolhe o tema, escreve a proposta e busca
+  duas referências verificáveis na Wikipédia (modelo local com Ollama)
 - [ ] **Journal semanal**: agente que resume os principais acontecimentos e ideias da semana
 - [ ] Login e múltiplos usuários (hoje há um usuário fixo em `DEFAULT_USER_ID`)
 - [ ] Busca nas anotações

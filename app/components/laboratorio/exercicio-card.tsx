@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ExercicioResumo } from "@/app/actions/laboratorio";
-import { CATEGORIAS, NIVEIS, STATUS } from "@/app/libs/laboratorio";
+import { CATEGORIAS, NIVEIS, ORIGENS_EXERCICIO, STATUS } from "@/app/libs/laboratorio";
 
 type ExercicioCardProps = {
     exercicio: ExercicioResumo;
@@ -23,6 +23,12 @@ export default function ExercicioCard({ exercicio, headingLevel = "h3" }: Exerci
                 <span>{NIVEIS[exercicio.nivel]}</span>
                 <span aria-hidden="true">·</span>
                 <span>{exercicio.data}</span>
+                {exercicio.origem === "ia" && (
+                    <>
+                        <span aria-hidden="true">·</span>
+                        <span>{ORIGENS_EXERCICIO.ia}</span>
+                    </>
+                )}
                 {andamento && (
                     <span className="ml-1 rounded-full border border-line px-2 text-[12px] text-foreground">
                         {STATUS.em_andamento}

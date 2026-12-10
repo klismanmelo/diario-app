@@ -57,6 +57,13 @@ native_enum StatusExercicio {
   Concluido = "concluido"
 }
 
+native_enum OrigemExercicio {
+  // Cadastrado à mão no formulário.
+  Manual = "manual"
+  // Gerado pelo agente (Fase 2).
+  Ia = "ia"
+}
+
 native_enum OrigemReferencia {
   // Trecho de um texto publicado por uma fonte verificável.
   Original = "original"
@@ -76,6 +83,7 @@ model WritingExercise {
   category        pg.enum(CategoriaExercicio)
   difficulty      pg.enum(NivelDificuldade)
   status          pg.enum(StatusExercicio)    @default("disponivel")
+  origin          pg.enum(OrigemExercicio)    @default("manual")
   references      ReferenceText[]
   response        WritingResponse?
   createdAt       DateTime                    @default(now())
