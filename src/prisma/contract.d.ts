@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'40bafe5648e4438a5e23630bcb95538846a2dceaf0832624b3119966eaa2b9ea'>;
+  StorageHashBase<'7a5f1ef2199b474d8a80d39a7f9bcbcb31ce5a3c4f9d736ff0ba3a0ee116ec66'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bb3360c604eb7b8e22f69f6ff1aed866582a1a4b583671b3e92c3602eab9e1a0'>;
+  ExecutionHashBase<'a3f0e60b62d31bfe2063862948ab62d4e0ef563eb9e72242977cee6246d2b39d'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -279,6 +279,48 @@ type FieldTypeOverrides = {
           readonly input: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
         };
       };
+      readonly ReferenceText: {
+        readonly referenceType: {
+          readonly output: 'original' | 'sintese';
+          readonly input: 'original' | 'sintese';
+        };
+      };
+      readonly WritingExercise: {
+        readonly category: {
+          readonly output:
+            | 'filosofia'
+            | 'sociologia'
+            | 'psicologia'
+            | 'tecnologia'
+            | 'ciencia'
+            | 'historia'
+            | 'politica'
+            | 'criatividade'
+            | 'literatura'
+            | 'educacao'
+            | 'cultura';
+          readonly input:
+            | 'filosofia'
+            | 'sociologia'
+            | 'psicologia'
+            | 'tecnologia'
+            | 'ciencia'
+            | 'historia'
+            | 'politica'
+            | 'criatividade'
+            | 'literatura'
+            | 'educacao'
+            | 'cultura';
+        };
+        readonly difficulty: {
+          readonly output: 'exploracao' | 'aprofundamento' | 'desafio';
+          readonly input: 'exploracao' | 'aprofundamento' | 'desafio';
+        };
+        readonly status: {
+          readonly output: 'disponivel' | 'em_andamento' | 'concluido';
+          readonly input: 'disponivel' | 'em_andamento' | 'concluido';
+        };
+      };
     };
   };
 };
@@ -304,6 +346,48 @@ type ColumnTypeOverrides = {
       readonly tipo: {
         readonly output: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
         readonly input: 'introspeccao' | 'ideias' | 'leituras' | 'criatividade';
+      };
+    };
+    readonly ReferenceText: {
+      readonly referenceType: {
+        readonly output: 'original' | 'sintese';
+        readonly input: 'original' | 'sintese';
+      };
+    };
+    readonly WritingExercise: {
+      readonly category: {
+        readonly output:
+          | 'filosofia'
+          | 'sociologia'
+          | 'psicologia'
+          | 'tecnologia'
+          | 'ciencia'
+          | 'historia'
+          | 'politica'
+          | 'criatividade'
+          | 'literatura'
+          | 'educacao'
+          | 'cultura';
+        readonly input:
+          | 'filosofia'
+          | 'sociologia'
+          | 'psicologia'
+          | 'tecnologia'
+          | 'ciencia'
+          | 'historia'
+          | 'politica'
+          | 'criatividade'
+          | 'literatura'
+          | 'educacao'
+          | 'cultura';
+      };
+      readonly difficulty: {
+        readonly output: 'exploracao' | 'aprofundamento' | 'desafio';
+        readonly input: 'exploracao' | 'aprofundamento' | 'desafio';
+      };
+      readonly status: {
+        readonly output: 'disponivel' | 'em_andamento' | 'concluido';
+        readonly input: 'disponivel' | 'em_andamento' | 'concluido';
       };
     };
   };
@@ -335,19 +419,70 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_ReferenceText = {
+    author: FieldOutputTypes['public']['ReferenceText']['author'];
+    consultedAt: FieldOutputTypes['public']['ReferenceText']['consultedAt'];
+    content: FieldOutputTypes['public']['ReferenceText']['content'];
+    createdAt: FieldOutputTypes['public']['ReferenceText']['createdAt'];
+    exerciseId: FieldOutputTypes['public']['ReferenceText']['exerciseId'];
+    id: FieldOutputTypes['public']['ReferenceText']['id'];
+    materialType: FieldOutputTypes['public']['ReferenceText']['materialType'];
+    position: FieldOutputTypes['public']['ReferenceText']['position'];
+    publishedAt: FieldOutputTypes['public']['ReferenceText']['publishedAt'];
+    referenceType: FieldOutputTypes['public']['ReferenceText']['referenceType'];
+    sourceName: FieldOutputTypes['public']['ReferenceText']['sourceName'];
+    sourceUrl: FieldOutputTypes['public']['ReferenceText']['sourceUrl'];
+    title: FieldOutputTypes['public']['ReferenceText']['title'];
+    exercise: public_WritingExercise;
+    readonly [RelationKeys]?: 'exercise';
+  };
   export type public_User = {
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
     entries: public_Entry[];
-    readonly [RelationKeys]?: 'entries';
+    writingExercises: public_WritingExercise[];
+    readonly [RelationKeys]?: 'entries' | 'writingExercises';
+  };
+  export type public_WritingExercise = {
+    category: FieldOutputTypes['public']['WritingExercise']['category'];
+    centralQuestion: FieldOutputTypes['public']['WritingExercise']['centralQuestion'];
+    completedAt: FieldOutputTypes['public']['WritingExercise']['completedAt'];
+    context: FieldOutputTypes['public']['WritingExercise']['context'];
+    createdAt: FieldOutputTypes['public']['WritingExercise']['createdAt'];
+    difficulty: FieldOutputTypes['public']['WritingExercise']['difficulty'];
+    id: FieldOutputTypes['public']['WritingExercise']['id'];
+    objective: FieldOutputTypes['public']['WritingExercise']['objective'];
+    status: FieldOutputTypes['public']['WritingExercise']['status'];
+    theme: FieldOutputTypes['public']['WritingExercise']['theme'];
+    title: FieldOutputTypes['public']['WritingExercise']['title'];
+    updatedAt: FieldOutputTypes['public']['WritingExercise']['updatedAt'];
+    userId: FieldOutputTypes['public']['WritingExercise']['userId'];
+    references: public_ReferenceText[];
+    response: public_WritingResponse | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'references' | 'response' | 'user';
+  };
+  export type public_WritingResponse = {
+    completedAt: FieldOutputTypes['public']['WritingResponse']['completedAt'];
+    content: FieldOutputTypes['public']['WritingResponse']['content'];
+    exerciseId: FieldOutputTypes['public']['WritingResponse']['exerciseId'];
+    id: FieldOutputTypes['public']['WritingResponse']['id'];
+    startedAt: FieldOutputTypes['public']['WritingResponse']['startedAt'];
+    updatedAt: FieldOutputTypes['public']['WritingResponse']['updatedAt'];
+    writingSeconds: FieldOutputTypes['public']['WritingResponse']['writingSeconds'];
+    exercise: public_WritingExercise;
+    readonly [RelationKeys]?: 'exercise';
   };
 }
 
 export declare const models: {
   public: {
     Entry: Models.public_Entry;
+    ReferenceText: Models.public_ReferenceText;
     User: Models.public_User;
+    WritingExercise: Models.public_WritingExercise;
+    WritingResponse: Models.public_WritingResponse;
   };
 };
 
@@ -443,6 +578,116 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ReferenceText: {
+              columns: {
+                readonly author: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly consultedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly content: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly exerciseId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly materialType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly publishedAt: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly referenceType: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'OrigemReferencia' };
+                  readonly many: false;
+                };
+                readonly sourceName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['exerciseId', 'position'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ReferenceText_exerciseId_idx_3c45a784';
+                  readonly prefix: 'ReferenceText_exerciseId_idx';
+                  readonly columns: readonly ['exerciseId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ReferenceText';
+                    readonly columns: readonly ['exerciseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WritingExercise';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly email: {
@@ -469,8 +714,234 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly WritingExercise: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'CategoriaExercicio' };
+                  readonly many: false;
+                };
+                readonly centralQuestion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly context: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly difficulty: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'NivelDificuldade' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly objective: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'disponivel'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'StatusExercicio' };
+                  readonly many: false;
+                };
+                readonly theme: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'WritingExercise_userId_idx_a489d58a';
+                  readonly prefix: 'WritingExercise_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'WritingExercise_userId_status_idx_e4a128ba';
+                  readonly prefix: 'WritingExercise_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WritingExercise';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly WritingResponse: {
+              columns: {
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly content: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly exerciseId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly writingSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['exerciseId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WritingResponse';
+                    readonly columns: readonly ['exerciseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WritingExercise';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
+            readonly CategoriaExercicio: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'filosofia',
+                'sociologia',
+                'psicologia',
+                'tecnologia',
+                'ciencia',
+                'historia',
+                'politica',
+                'criatividade',
+                'literatura',
+                'educacao',
+                'cultura',
+              ];
+            };
+            readonly NivelDificuldade: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['exploracao', 'aprofundamento', 'desafio'];
+            };
+            readonly OrigemReferencia: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['original', 'sintese'];
+            };
+            readonly StatusExercicio: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['disponivel', 'em_andamento', 'concluido'];
+            };
             readonly TipoPensamento: {
               readonly kind: 'valueSet';
               readonly values: readonly ['introspeccao', 'ideias', 'leituras', 'criatividade'];
@@ -487,7 +958,19 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Entry: { readonly namespace: 'public' & NamespaceId; readonly model: 'Entry' };
+    readonly ReferenceText: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ReferenceText';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly WritingExercise: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WritingExercise';
+    };
+    readonly WritingResponse: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WritingResponse';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -561,6 +1044,107 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ReferenceText: {
+            readonly fields: {
+              readonly author: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly consultedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly exerciseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly materialType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referenceType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'OrigemReferencia' };
+                };
+              };
+              readonly sourceName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly exercise: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WritingExercise';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['exerciseId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ReferenceText';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly author: { readonly column: 'author' };
+                readonly consultedAt: { readonly column: 'consultedAt' };
+                readonly content: { readonly column: 'content' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly exerciseId: { readonly column: 'exerciseId' };
+                readonly id: { readonly column: 'id' };
+                readonly materialType: { readonly column: 'materialType' };
+                readonly position: { readonly column: 'position' };
+                readonly publishedAt: { readonly column: 'publishedAt' };
+                readonly referenceType: { readonly column: 'referenceType' };
+                readonly sourceName: { readonly column: 'sourceName' };
+                readonly sourceUrl: { readonly column: 'sourceUrl' };
+                readonly title: { readonly column: 'title' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly email: {
@@ -588,6 +1172,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly writingExercises: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WritingExercise';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -596,6 +1191,210 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly WritingExercise: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'CategoriaExercicio' };
+                };
+              };
+              readonly centralQuestion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly context: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly difficulty: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'NivelDificuldade' };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly objective: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'StatusExercicio' };
+                };
+              };
+              readonly theme: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly references: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ReferenceText';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['exerciseId'];
+                };
+              };
+              readonly response: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WritingResponse';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['exerciseId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'WritingExercise';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly centralQuestion: { readonly column: 'centralQuestion' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly context: { readonly column: 'context' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly difficulty: { readonly column: 'difficulty' };
+                readonly id: { readonly column: 'id' };
+                readonly objective: { readonly column: 'objective' };
+                readonly status: { readonly column: 'status' };
+                readonly theme: { readonly column: 'theme' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly WritingResponse: {
+            readonly fields: {
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly exerciseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly writingSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly exercise: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WritingExercise';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['exerciseId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'WritingResponse';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly content: { readonly column: 'content' };
+                readonly exerciseId: { readonly column: 'exerciseId' };
+                readonly id: { readonly column: 'id' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly writingSeconds: { readonly column: 'writingSeconds' };
               };
             };
           };
@@ -667,8 +1466,66 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'ReferenceText';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'User';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'WritingExercise';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'WritingExercise';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'WritingResponse';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'WritingResponse';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

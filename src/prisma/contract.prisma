@@ -7,10 +7,11 @@ native_enum TipoPensamento {
 }
 
 model User {
-  id      String  @id @onCreate(cuid(2))
-  email   String  @unique
-  name    String?
-  entries Entry[]
+  id               String            @id @onCreate(cuid(2))
+  email            String            @unique
+  name             String?
+  entries          Entry[]
+  writingExercises WritingExercise[]
 }
 
 model Entry {
@@ -22,4 +23,98 @@ model Entry {
   user      User                     @relation(fields: [userId], references: [id])
   createdAt DateTime                 @default(now())
   updatedAt DateTime                 @onCreate(now()) @onUpdate(now())
+}
+
+// ---------------------------------------------------------------------------
+// Laboratório de Escrita
+// Entidades próprias, separadas das Entry do diário. Proposta, referências e
+// resposta ficam presas ao exercício como registro histórico: nada aqui depende
+// de um perfil intelectual que possa mudar depois.
+// ---------------------------------------------------------------------------
+native_enum CategoriaExercicio {
+  Filosofia = "filosofia"
+  Sociologia = "sociologia"
+  Psicologia = "psicologia"
+  Tecnologia = "tecnologia"
+  Ciencia = "ciencia"
+  Historia = "historia"
+  Politica = "politica"
+  Criatividade = "criatividade"
+  Literatura = "literatura"
+  Educacao = "educacao"
+  Cultura = "cultura"
+}
+
+native_enum NivelDificuldade {
+  Exploracao = "exploracao"
+  Aprofundamento = "aprofundamento"
+  Desafio = "desafio"
+}
+
+native_enum StatusExercicio {
+  Disponivel = "disponivel"
+  EmAndamento = "em_andamento"
+  Concluido = "concluido"
+}
+
+native_enum OrigemReferencia {
+  // Trecho de um texto publicado por uma fonte verificável.
+  Original = "original"
+  // Texto elaborado a partir de uma fonte real e identificada (nunca atribuído à fonte).
+  Sintese = "sintese"
+}
+
+model WritingExercise {
+  id              String                      @id @onCreate(cuid(2))
+  userId          String
+  user            User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  theme           String
+  centralQuestion String
+  context         String
+  objective       String?
+  category        pg.enum(CategoriaExercicio)
+  difficulty      pg.enum(NivelDificuldade)
+  status          pg.enum(StatusExercicio)    @default("disponivel")
+  references      ReferenceText[]
+  response        WritingResponse?
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @onCreate(now()) @onUpdate(now())
+  completedAt     DateTime?
+
+  @@index([userId, status])
+}
+
+model ReferenceText {
+  id            String                    @id @onCreate(cuid(2))
+  exerciseId    String
+  exercise      WritingExercise           @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  // Ordem de exibição no exercício (1 ou 2).
+  position      Int
+  title         String
+  content       String
+  author        String?
+  sourceName    String
+  sourceUrl     String?
+  // Texto livre porque a data de publicação às vezes só tem o ano ("1784").
+  publishedAt   String?
+  consultedAt   DateTime
+  referenceType pg.enum(OrigemReferencia)
+  // Tipo de material: artigo, ensaio, livro, verbete, reportagem…
+  materialType  String?
+  createdAt     DateTime                  @default(now())
+
+  @@unique([exerciseId, position])
+}
+
+model WritingResponse {
+  id             String          @id @onCreate(cuid(2))
+  exerciseId     String          @unique
+  exercise       WritingExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  content        String          @default("")
+  // Tempo de escrita acumulado, somado pelo editor a cada salvamento.
+  writingSeconds Int             @default(0)
+  startedAt      DateTime        @default(now())
+  completedAt    DateTime?
+  updatedAt      DateTime        @onCreate(now()) @onUpdate(now())
 }

@@ -1,0 +1,633 @@
+[
+  {
+    "id": "createNativeEnumType.CategoriaExercicio",
+    "label": "Create enum type \"CategoriaExercicio\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "CategoriaExercicio"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"CategoriaExercicio\"",
+        "sql": "CREATE TYPE \"public\".\"CategoriaExercicio\" AS ENUM ('filosofia', 'sociologia', 'psicologia', 'tecnologia', 'ciencia', 'historia', 'politica', 'criatividade', 'literatura', 'educacao', 'cultura')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.NivelDificuldade",
+    "label": "Create enum type \"NivelDificuldade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "NivelDificuldade"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"NivelDificuldade\"",
+        "sql": "CREATE TYPE \"public\".\"NivelDificuldade\" AS ENUM ('exploracao', 'aprofundamento', 'desafio')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.OrigemReferencia",
+    "label": "Create enum type \"OrigemReferencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "OrigemReferencia"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"OrigemReferencia\"",
+        "sql": "CREATE TYPE \"public\".\"OrigemReferencia\" AS ENUM ('original', 'sintese')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.StatusExercicio",
+    "label": "Create enum type \"StatusExercicio\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "StatusExercicio"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"StatusExercicio\"",
+        "sql": "CREATE TYPE \"public\".\"StatusExercicio\" AS ENUM ('disponivel', 'em_andamento', 'concluido')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.ReferenceText",
+    "label": "Create table \"ReferenceText\"",
+    "summary": "Creates table \"ReferenceText\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ReferenceText"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ReferenceText\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ReferenceText\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ReferenceText\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ReferenceText\"",
+        "sql": "CREATE TABLE \"public\".\"ReferenceText\" (\n  \"author\" text,\n  \"consultedAt\" timestamptz(3) NOT NULL,\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"exerciseId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"materialType\" text,\n  \"position\" int4 NOT NULL,\n  \"publishedAt\" text,\n  \"referenceType\" \"OrigemReferencia\" NOT NULL,\n  \"sourceName\" text NOT NULL,\n  \"sourceUrl\" text,\n  \"title\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ReferenceText\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ReferenceText\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ReferenceText\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WritingExercise",
+    "label": "Create table \"WritingExercise\"",
+    "summary": "Creates table \"WritingExercise\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WritingExercise"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WritingExercise\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WritingExercise\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WritingExercise\"",
+        "sql": "CREATE TABLE \"public\".\"WritingExercise\" (\n  \"category\" \"CategoriaExercicio\" NOT NULL,\n  \"centralQuestion\" text NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"context\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"difficulty\" \"NivelDificuldade\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"objective\" text,\n  \"status\" \"StatusExercicio\" DEFAULT 'disponivel'::\"StatusExercicio\" NOT NULL,\n  \"theme\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WritingExercise\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WritingExercise\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WritingResponse",
+    "label": "Create table \"WritingResponse\"",
+    "summary": "Creates table \"WritingResponse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WritingResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WritingResponse\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WritingResponse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WritingResponse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WritingResponse\"",
+        "sql": "CREATE TABLE \"public\".\"WritingResponse\" (\n  \"completedAt\" timestamptz(3),\n  \"content\" text DEFAULT '' NOT NULL,\n  \"exerciseId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"startedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"writingSeconds\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WritingResponse\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WritingResponse\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WritingResponse\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ReferenceText.ReferenceText_exerciseId_position_key",
+    "label": "Add unique constraint on \"ReferenceText\" (exerciseId, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ReferenceText_exerciseId_position_key",
+        "table": "ReferenceText"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ReferenceText_exerciseId_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ReferenceText_exerciseId_position_key",
+          "public",
+          "\"public\".\"ReferenceText\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ReferenceText_exerciseId_position_key\" on \"ReferenceText\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ReferenceText_exerciseId_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"ReferenceText\" ADD CONSTRAINT \"ReferenceText_exerciseId_position_key\" UNIQUE (\"exerciseId\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ReferenceText_exerciseId_position_key\" exists on (exerciseId, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ReferenceText_exerciseId_position_key",
+          "public",
+          "\"public\".\"ReferenceText\"",
+          "u",
+          "[\"exerciseId\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.WritingResponse.WritingResponse_exerciseId_key",
+    "label": "Add unique constraint on \"WritingResponse\" (exerciseId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "WritingResponse_exerciseId_key",
+        "table": "WritingResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"WritingResponse_exerciseId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WritingResponse_exerciseId_key",
+          "public",
+          "\"public\".\"WritingResponse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"WritingResponse_exerciseId_key\" on \"WritingResponse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"WritingResponse_exerciseId_key\"",
+        "sql": "ALTER TABLE \"public\".\"WritingResponse\" ADD CONSTRAINT \"WritingResponse_exerciseId_key\" UNIQUE (\"exerciseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"WritingResponse_exerciseId_key\" exists on (exerciseId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "WritingResponse_exerciseId_key",
+          "public",
+          "\"public\".\"WritingResponse\"",
+          "u",
+          "[\"exerciseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ReferenceText.ReferenceText_exerciseId_idx_3c45a784",
+    "label": "Create index \"ReferenceText_exerciseId_idx_3c45a784\" on \"ReferenceText\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ReferenceText_exerciseId_idx_3c45a784",
+        "table": "ReferenceText"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ReferenceText_exerciseId_idx_3c45a784\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ReferenceText_exerciseId_idx_3c45a784\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ReferenceText_exerciseId_idx_3c45a784\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ReferenceText_exerciseId_idx_3c45a784\"",
+        "sql": "CREATE INDEX \"ReferenceText_exerciseId_idx_3c45a784\" ON \"public\".\"ReferenceText\" (\"exerciseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ReferenceText_exerciseId_idx_3c45a784\" exists on \"ReferenceText\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ReferenceText_exerciseId_idx_3c45a784\"",
+          "i",
+          "I",
+          "\"public\".\"ReferenceText\"",
+          "btree",
+          "[\"exerciseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WritingExercise.WritingExercise_userId_idx_a489d58a",
+    "label": "Create index \"WritingExercise_userId_idx_a489d58a\" on \"WritingExercise\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WritingExercise_userId_idx_a489d58a",
+        "table": "WritingExercise"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WritingExercise_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WritingExercise_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WritingExercise_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"WritingExercise_userId_idx_a489d58a\" ON \"public\".\"WritingExercise\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WritingExercise_userId_idx_a489d58a\" exists on \"WritingExercise\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"WritingExercise\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WritingExercise.WritingExercise_userId_status_idx_e4a128ba",
+    "label": "Create index \"WritingExercise_userId_status_idx_e4a128ba\" on \"WritingExercise\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WritingExercise_userId_status_idx_e4a128ba",
+        "table": "WritingExercise"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WritingExercise_userId_status_idx_e4a128ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise_userId_status_idx_e4a128ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WritingExercise_userId_status_idx_e4a128ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WritingExercise_userId_status_idx_e4a128ba\"",
+        "sql": "CREATE INDEX \"WritingExercise_userId_status_idx_e4a128ba\" ON \"public\".\"WritingExercise\" (\"userId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WritingExercise_userId_status_idx_e4a128ba\" exists on \"WritingExercise\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WritingExercise_userId_status_idx_e4a128ba\"",
+          "i",
+          "I",
+          "\"public\".\"WritingExercise\"",
+          "btree",
+          "[\"userId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ReferenceText.ReferenceText_exerciseId_fkey",
+    "label": "Add foreign key \"ReferenceText_exerciseId_fkey\" on \"ReferenceText\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ReferenceText_exerciseId_fkey",
+        "table": "ReferenceText"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ReferenceText_exerciseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ReferenceText_exerciseId_fkey",
+          "public",
+          "\"public\".\"ReferenceText\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ReferenceText_exerciseId_fkey\" on \"ReferenceText\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ReferenceText_exerciseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ReferenceText\"\nADD CONSTRAINT \"ReferenceText_exerciseId_fkey\"\nFOREIGN KEY (\"exerciseId\")\nREFERENCES \"public\".\"WritingExercise\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ReferenceText_exerciseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ReferenceText_exerciseId_fkey",
+          "public",
+          "\"public\".\"ReferenceText\"",
+          "f",
+          "[\"exerciseId\"]",
+          "\"public\".\"WritingExercise\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WritingExercise.WritingExercise_userId_fkey",
+    "label": "Add foreign key \"WritingExercise_userId_fkey\" on \"WritingExercise\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WritingExercise_userId_fkey",
+        "table": "WritingExercise"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WritingExercise_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WritingExercise_userId_fkey",
+          "public",
+          "\"public\".\"WritingExercise\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WritingExercise_userId_fkey\" on \"WritingExercise\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WritingExercise_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WritingExercise\"\nADD CONSTRAINT \"WritingExercise_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WritingExercise_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WritingExercise_userId_fkey",
+          "public",
+          "\"public\".\"WritingExercise\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WritingResponse.WritingResponse_exerciseId_fkey",
+    "label": "Add foreign key \"WritingResponse_exerciseId_fkey\" on \"WritingResponse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WritingResponse_exerciseId_fkey",
+        "table": "WritingResponse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WritingResponse_exerciseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WritingResponse_exerciseId_fkey",
+          "public",
+          "\"public\".\"WritingResponse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WritingResponse_exerciseId_fkey\" on \"WritingResponse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WritingResponse_exerciseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WritingResponse\"\nADD CONSTRAINT \"WritingResponse_exerciseId_fkey\"\nFOREIGN KEY (\"exerciseId\")\nREFERENCES \"public\".\"WritingExercise\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WritingResponse_exerciseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WritingResponse_exerciseId_fkey",
+          "public",
+          "\"public\".\"WritingResponse\"",
+          "f",
+          "[\"exerciseId\"]",
+          "\"public\".\"WritingExercise\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

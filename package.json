@@ -12,6 +12,7 @@
     "dev:stop": "prisma dev stop",
     "db:url": "prisma dev url diario.database",
     "seed": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-user.ts",
+    "seed:lab": "DATABASE_URL=\"$(prisma dev url diario.database)\" tsx seed-laboratorio.ts",
     "next:dev": "next dev"
   },
   "dependencies": {

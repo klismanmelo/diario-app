@@ -107,6 +107,7 @@ Para parar: `npm run dev:stop`. Os dados ficam guardados para a próxima vez.
 | `npm run dev` | `prisma dev`: banco local + migrações + `next dev` |
 | `npm run dev:stop` | Para o app e o banco local (os dados ficam) |
 | `npm run seed` | Cria (ou reaproveita) o usuário dono do diário e imprime o id |
+| `npm run seed:lab` | Cria exercícios de exemplo do Laboratório de Escrita (idempotente) |
 | `npm run db:url` | Mostra a connection string do banco local (para um cliente SQL) |
 | `npm run next:dev` | Roda só o Next, usando o `DATABASE_URL` do `.env` |
 | `npm run build` / `npm start` | Build e servidor de produção |
@@ -152,6 +153,20 @@ Definido em [`src/prisma/contract.prisma`](src/prisma/contract.prisma):
 - **Entry**: `id`, `title`, `content`, `tipo` (enum `TipoPensamento`), `userId`,
   `createdAt`, `updatedAt`.
 - **TipoPensamento**: `introspeccao`, `ideias`, `leituras`, `criatividade`.
+
+Laboratório de Escrita (separado das `Entry` do diário):
+
+- **WritingExercise**: proposta de escrita do usuário (`title`, `theme`, `centralQuestion`,
+  `context`, `objective`, `category`, `difficulty`, `status`, `createdAt`, `updatedAt`,
+  `completedAt`).
+- **ReferenceText**: as referências do exercício, na ordem `position` (1 e 2), com `title`,
+  `content`, `author`, `sourceName`, `sourceUrl`, `publishedAt`, `consultedAt`,
+  `referenceType` (`original` ou `sintese`) e `materialType`.
+- **WritingResponse**: o texto do usuário, um por exercício (`content`, `writingSeconds`,
+  `startedAt`, `completedAt`, `updatedAt`).
+- Enums: **CategoriaExercicio**, **NivelDificuldade** (`exploracao`, `aprofundamento`,
+  `desafio`), **StatusExercicio** (`disponivel`, `em_andamento`, `concluido`) e
+  **OrigemReferencia**.
 
 ## Banco de dados e migrações
 
