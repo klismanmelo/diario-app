@@ -1,0 +1,62 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", bgcolor="white", nodesep=0.6, ranksep=0.9, pad=0.4,
+         label=<<B>Marginália — Diagrama de classes</B><BR/><FONT POINT-SIZE="11">gerado a partir de src/prisma/contract.prisma</FONT>>, labelloc=t, fontsize=18];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#444444", arrowhead=none];
+
+  User [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#2D3748"><FONT COLOR="white"><B>User</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ email: String «unique»<BR/>+ name: String?</TD></TR></TABLE>>];
+
+  Entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#7c5cbf"><FONT COLOR="white"><B>Entry</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">anotação do diário</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ title: String?<BR/>+ content: String<BR/>+ tipo: TipoPensamento?<BR/>+ userId: String «FK»<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
+
+  WritingExercise [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#2f7d6d"><FONT COLOR="white"><B>WritingExercise</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">exercício do Laboratório</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ userId: String «FK»<BR/>+ title: String<BR/>+ theme: String<BR/>+ centralQuestion: String<BR/>+ context: String<BR/>+ objective: String?<BR/>+ category: CategoriaExercicio<BR/>+ difficulty: NivelDificuldade<BR/>+ status: StatusExercicio = disponivel<BR/>+ origin: OrigemExercicio = manual<BR/>+ createdAt: DateTime<BR/>+ updatedAt: DateTime<BR/>+ completedAt: DateTime?</TD></TR></TABLE>>];
+
+  ReferenceText [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#2f7d6d"><FONT COLOR="white"><B>ReferenceText</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">texto de referência</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ exerciseId: String «FK»<BR/>+ position: Int (1 ou 2)<BR/>+ title: String<BR/>+ content: String<BR/>+ author: String?<BR/>+ sourceName: String<BR/>+ sourceUrl: String?<BR/>+ publishedAt: String?<BR/>+ consultedAt: DateTime<BR/>+ referenceType: OrigemReferencia<BR/>+ materialType: String?<BR/>+ createdAt: DateTime</TD></TR>
+    <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">«unique» (exerciseId, position)</FONT></TD></TR></TABLE>>];
+
+  WritingResponse [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#ffffff" COLOR="#333333">
+    <TR><TD BGCOLOR="#2f7d6d"><FONT COLOR="white"><B>WritingResponse</B></FONT><BR/><FONT COLOR="white" POINT-SIZE="9">texto do usuário</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id: String «PK»<BR/>+ exerciseId: String «FK, unique»<BR/>+ content: String = ""<BR/>+ writingSeconds: Int = 0<BR/>+ startedAt: DateTime<BR/>+ completedAt: DateTime?<BR/>+ updatedAt: DateTime</TD></TR></TABLE>>];
+
+  subgraph cluster_enums {
+    label=<<B>Enumerações</B>>; style="rounded,dashed"; color="#999999"; fontsize=12;
+    TipoPensamento [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>TipoPensamento</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">introspeccao<BR/>ideias<BR/>leituras<BR/>criatividade</TD></TR></TABLE>>];
+    CategoriaExercicio [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>CategoriaExercicio</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">filosofia, sociologia<BR/>psicologia, tecnologia<BR/>ciencia, historia<BR/>politica, criatividade<BR/>literatura, educacao<BR/>cultura</TD></TR></TABLE>>];
+    NivelDificuldade [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>NivelDificuldade</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">exploracao<BR/>aprofundamento<BR/>desafio</TD></TR></TABLE>>];
+    StatusExercicio [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>StatusExercicio</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">disponivel<BR/>em_andamento<BR/>concluido</TD></TR></TABLE>>];
+    OrigemExercicio [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>OrigemExercicio</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">manual<BR/>ia</TD></TR></TABLE>>];
+    OrigemReferencia [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#888888" BGCOLOR="#fafaf5">
+      <TR><TD BGCOLOR="#eeeeee"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>OrigemReferencia</B></TD></TR>
+      <TR><TD ALIGN="LEFT" BALIGN="LEFT">original<BR/>sintese</TD></TR></TABLE>>];
+  }
+
+  User -> Entry [taillabel="1", headlabel="0..*", label="  escreve", labeldistance=2];
+  User -> WritingExercise [taillabel="1", headlabel="0..*", label="  possui", labeldistance=2];
+  WritingExercise -> ReferenceText [arrowtail=diamond, dir=back, taillabel="1", headlabel="0..2", label="  referências", labeldistance=2];
+  WritingExercise -> WritingResponse [arrowtail=diamond, dir=back, taillabel="1", headlabel="0..1", label="  resposta", labeldistance=2];
+
+  edge [style=dashed, arrowhead=vee, color="#999999", fontcolor="#777777"];
+  Entry -> TipoPensamento [label=" tipo"];
+  WritingExercise -> CategoriaExercicio;
+  WritingExercise -> NivelDificuldade;
+  WritingExercise -> StatusExercicio;
+  WritingExercise -> OrigemExercicio;
+  ReferenceText -> OrigemReferencia;
+}
